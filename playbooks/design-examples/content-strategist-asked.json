@@ -1,0 +1,160 @@
+{
+ "_note": "The design as first described (2026-10-31). Cadences are assumptions: X and Threads every 2 hours. At daily posting the recommended design uses about 2.6x fewer tokens, not 19x.",
+ "goal": "Content strategist for one product: Instagram, X, Threads and backlinks",
+ "stakes": "standard",
+ "agents": [
+  {
+   "name": "strategist",
+   "role": "Owns the product brief and the weekly plan; coordinates the platform agents",
+   "work": "exploratory",
+   "model": "opus",
+   "effort": "high",
+   "where": "cloud",
+   "cadence": "weekly",
+   "runs_per_month": 4,
+   "talks_to": [
+    "instagram",
+    "x-writer",
+    "threads-writer",
+    "backlinks"
+   ]
+  },
+  {
+   "name": "instagram",
+   "role": "Makes AI videos with hooks and posts them",
+   "work": "mixed",
+   "model": "opus",
+   "effort": "high",
+   "where": "cloud",
+   "cadence": "daily",
+   "runs_per_month": 30,
+   "skills": [
+    {
+     "name": "reel-hooks",
+     "does": "Writes 3-second hooks and a shot list for a reel"
+    }
+   ],
+   "tools": [
+    {
+     "name": "video-generator",
+     "kind": "mcp",
+     "source": "https://example.com/video-mcp",
+     "first_party": false
+    },
+    {
+     "name": "instagram-graph-api",
+     "kind": "api",
+     "source": "https://developers.facebook.com/docs/instagram-platform",
+     "first_party": false
+    }
+   ],
+   "actions": [
+    {
+     "what": "publish the reel to Instagram"
+    }
+   ],
+   "talks_to": [
+    "strategist"
+   ]
+  },
+  {
+   "name": "x-writer",
+   "role": "Analyses what is working on X and writes posts that grab attention and give value",
+   "work": "mixed",
+   "model": "opus",
+   "effort": "high",
+   "where": "cloud",
+   "cadence": "every 2 hours",
+   "runs_per_month": 360,
+   "skills": [
+    {
+     "name": "x-hooks",
+     "does": "Text posts and threads that open with a hook and deliver one useful idea"
+    }
+   ],
+   "tools": [
+    {
+     "name": "x-api",
+     "kind": "api",
+     "source": "https://docs.x.com",
+     "first_party": false
+    }
+   ],
+   "actions": [
+    {
+     "what": "post to X"
+    },
+    {
+     "what": "reply to comments"
+    }
+   ],
+   "talks_to": [
+    "strategist"
+   ]
+  },
+  {
+   "name": "threads-writer",
+   "role": "Writes posts for Threads",
+   "work": "mixed",
+   "model": "opus",
+   "effort": "high",
+   "where": "cloud",
+   "cadence": "every 2 hours",
+   "runs_per_month": 360,
+   "skills": [
+    {
+     "name": "threads-posts",
+     "does": "Conversational posts for Threads"
+    }
+   ],
+   "tools": [
+    {
+     "name": "threads-api",
+     "kind": "api",
+     "source": "https://developers.facebook.com/docs/threads",
+     "first_party": false
+    }
+   ],
+   "actions": [
+    {
+     "what": "post to Threads"
+    }
+   ],
+   "talks_to": [
+    "strategist"
+   ]
+  },
+  {
+   "name": "backlinks",
+   "role": "Finds backlink opportunities and emails site owners",
+   "work": "exploratory",
+   "model": "haiku",
+   "where": "cloud",
+   "cadence": "weekly",
+   "runs_per_month": 4,
+   "tools": [
+    {
+     "name": "WebSearch",
+     "kind": "builtin"
+    },
+    {
+     "name": "seo-mcp",
+     "kind": "mcp",
+     "source": "https://example.com/seo",
+     "first_party": false
+    }
+   ],
+   "reads": [
+    "~/.claude/projects"
+   ],
+   "actions": [
+    {
+     "what": "email site owners asking for a link"
+    }
+   ],
+   "talks_to": [
+    "strategist"
+   ]
+  }
+ ]
+}

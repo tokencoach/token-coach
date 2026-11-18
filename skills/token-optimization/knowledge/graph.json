@@ -1,0 +1,2637 @@
+{
+  "version": "1.0",
+  "generated": "2026-11-14",
+  "corpus_version": 19,
+  "source": "Anthropic's public canon: the prompt-engineering, context-engineering, tool-use, model, MCP, and agent-design documentation the Claude certification courses (Associate/Architect/Developer Foundations) are built from. Citations point at the primary docs, not the gated course videos, so they stay verifiable and update-tracked.",
+  "note_for_resolver": "Nodes are selected deterministically by scripts/knowledge.py from {objective text + profile.json signals + intent}. Edges carry the applies-when structure; per-user outcome weights live locally in ~/.claude/token-coach/knowledge_weights.json and are never shipped. That local, outcome-weighted overlay + private history is the defensible layer: the nodes themselves are citations of public docs. Applicability is a hard gate, not a ranking hint: a node whose min_stakes exceeds the task's stakes is REMOVED, not demoted. Recommending a technique that does not apply costs the user more than saying nothing, because they pay to read it and again to act on it.",
+  "domains": {
+    "prompting": "How the ask is framed",
+    "context": "What the model can see and what it costs",
+    "model": "Which model and how hard it thinks",
+    "caching": "The multiplier on everything",
+    "tools": "Tools, features, MCP, and the artifact-vs-project choice",
+    "memory": "What persists and in which tier",
+    "workflow": "Execution shape: plan mode, skills, human-in-the-loop",
+    "verification": "Proving the work is right"
+  },
+  "nodes": [
+    {
+      "id": "prompt-spec",
+      "domain": "prompting",
+      "title": "The five parts of a well-specified prompt",
+      "summary": "A prompt that retries is more expensive than a longer prompt that lands once. Specify five parts: (1) role/task, (2) context the model can't discover, (3) canonical examples, (4) constraints + output shape, (5) success criteria.",
+      "questions": [
+        "Role/task: what exactly should Claude do, and as what? (one sentence)",
+        "Context: what does it need that it can't see or infer? (files, prior decisions, domain facts)",
+        "Examples: one or two canonical input→output pairs that show the shape you want",
+        "Constraints + output: format, length, what NOT to do, where to stop",
+        "Success criteria: how will you (or a check) know the result is correct?"
+      ],
+      "fix": "Answer the five questions above, then send. For a task (not a chat) run /token-coach:task <goal> and CTO drafts the spec for you.",
+      "triggers": {
+        "intent": [
+          "prompt-quality",
+          "plan-task"
+        ],
+        "keywords": [
+          "write",
+          "generate",
+          "draft",
+          "prompt",
+          "help me",
+          "build",
+          "make"
+        ],
+        "profile": [
+          [
+            "short_prompt_share",
+            ">",
+            0.35
+          ]
+        ]
+      },
+      "related": [
+        "success-criteria",
+        "output-format",
+        "examples-fewshot",
+        "vague-ask"
+      ],
+      "source": {
+        "title": "Anthropic: Prompt engineering overview",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+      },
+      "ref": "references/prompting-patterns.md",
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "a trivial one-liner whose ask is already unambiguous"
+    },
+    {
+      "id": "success-criteria",
+      "domain": "prompting",
+      "title": "State the finish line and how it's checked",
+      "summary": "Without an explicit definition of done, the model optimizes for plausible-looking, not correct, and you pay output tokens for prose you then have to correct.",
+      "fix": "Add one success criterion and one verification method to the prompt ('done when tests pass', 'must compile', 'match this schema').",
+      "triggers": {
+        "intent": [
+          "prompt-quality"
+        ],
+        "keywords": [
+          "done",
+          "correct",
+          "verify",
+          "criteria",
+          "acceptance"
+        ],
+        "profile": [
+          [
+            "short_prompt_share",
+            ">",
+            0.35
+          ]
+        ]
+      },
+      "related": [
+        "prompt-spec",
+        "verification-first"
+      ],
+      "source": {
+        "title": "Anthropic: Prompt engineering overview",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+      },
+      "ref": "references/prompting-patterns.md",
+      "effort": "trivial",
+      "min_stakes": "standard",
+      "skip_when": "the output is obviously right or wrong at a glance"
+    },
+    {
+      "id": "output-format",
+      "domain": "prompting",
+      "title": "Control output shape and verbosity",
+      "summary": "Output is priced ~5x input. Essays where you needed an answer are the most overlooked cost; unbounded output also fills context for every later turn.",
+      "fix": "Ask for the shape you'll actually read: 'answer in one line', 'diff only', 'table, no prose'. When you only need the decision, say so.",
+      "triggers": {
+        "intent": [
+          "prompt-quality",
+          "cost"
+        ],
+        "keywords": [
+          "verbose",
+          "long",
+          "concise",
+          "terse",
+          "format",
+          "output"
+        ],
+        "profile": []
+      },
+      "related": [
+        "prompt-spec",
+        "caveman-terse"
+      ],
+      "source": {
+        "title": "Anthropic: Token-saving updates",
+        "url": "https://claude.com/resources/articles/token-saving-updates"
+      },
+      "ref": "references/prompting-patterns.md",
+      "effort": "trivial",
+      "min_stakes": "throwaway",
+      "skip_when": "you do not care about the shape of the answer, only its content"
+    },
+    {
+      "id": "examples-fewshot",
+      "domain": "prompting",
+      "title": "Show the shape with canonical examples",
+      "summary": "A couple of diverse, correct input→output examples steer behavior more reliably than paragraphs of instruction, and cost far fewer tokens than the retries vague instructions cause.",
+      "fix": "Include one or two examples that portray the expected behavior, especially edge shapes. Keep them minimal: examples are re-sent every turn.",
+      "triggers": {
+        "intent": [
+          "prompt-quality"
+        ],
+        "keywords": [
+          "example",
+          "format like",
+          "similar to",
+          "pattern"
+        ],
+        "profile": []
+      },
+      "related": [
+        "prompt-spec",
+        "output-format"
+      ],
+      "source": {
+        "title": "Anthropic: Prompt engineering overview",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+      },
+      "ref": "references/prompting-patterns.md",
+      "effort": "medium",
+      "min_stakes": "standard",
+      "skip_when": "the task is simple: examples can cost more tokens than they save"
+    },
+    {
+      "id": "vague-ask",
+      "domain": "prompting",
+      "title": "Vague short asks trigger retry loops",
+      "summary": "A one-line ask with no context or success criterion usually costs more than a specified one: the model guesses, you correct, it re-reads the whole context, and you pay the loop.",
+      "fix": "Pair every short ask with one success criterion and one non-goal. If it's a real task, /token-coach:task <prompt> scores it before you spend.",
+      "triggers": {
+        "intent": [
+          "prompt-quality"
+        ],
+        "keywords": [],
+        "profile": [
+          [
+            "short_prompt_share",
+            ">",
+            0.35
+          ]
+        ]
+      },
+      "related": [
+        "prompt-spec",
+        "success-criteria"
+      ],
+      "source": {
+        "title": "Anthropic: Prompt engineering overview",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+      },
+      "ref": "references/prompting-patterns.md",
+      "effort": "trivial",
+      "min_stakes": "throwaway",
+      "skip_when": "never: specificity is free and prevents the most expensive failure, rework"
+    },
+    {
+      "id": "context-budget",
+      "domain": "context",
+      "title": "The fixed context tax you pay every turn",
+      "summary": "System prompt, tool definitions, MCP servers, CLAUDE.md and the memory index load every session and are re-sent every turn. A 20k fixed base over a 50-turn session ≈ 1M prompt-tokens paid.",
+      "fix": "Run /token-coach:cto what's loaded to see your fixed overhead, then move rarely-needed instructions from CLAUDE.md (Tier 1) into skills (Tier 2).",
+      "triggers": {
+        "intent": [
+          "context",
+          "cost"
+        ],
+        "keywords": [
+          "context full",
+          "overhead",
+          "claude.md",
+          "loaded",
+          "why is my context"
+        ],
+        "profile": []
+      },
+      "related": [
+        "context-hygiene",
+        "memory-placement",
+        "mcp-overhead"
+      ],
+      "source": {
+        "title": "Anthropic: Effective context engineering for AI agents",
+        "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+      },
+      "ref": "references/context-engineering.md",
+      "effort": "medium",
+      "min_stakes": "standard",
+      "skip_when": "a single one-off session: fixed overhead only compounds across many sessions"
+    },
+    {
+      "id": "context-hygiene",
+      "domain": "context",
+      "title": "Clear and compact between tasks",
+      "summary": "Every read, tool result and reply stays in context and is re-sent each turn. Long sessions get quadratically expensive and lower quality (attention dilution), not just pricier.",
+      "fix": "/clear between unrelated tasks; /compact at checkpoints; /token-coach:handoff to carry the thread across a clear without losing it.",
+      "triggers": {
+        "intent": [
+          "context",
+          "cost"
+        ],
+        "keywords": [
+          "running out",
+          "context",
+          "compact",
+          "clear",
+          "new session",
+          "switching"
+        ],
+        "profile": [
+          [
+            "heavy_context_sessions",
+            ">=",
+            2
+          ]
+        ]
+      },
+      "related": [
+        "context-budget",
+        "handoff-note",
+        "subagents-for-exploration"
+      ],
+      "source": {
+        "title": "Anthropic: Effective context engineering for AI agents",
+        "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+      },
+      "ref": "references/context-engineering.md",
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "the session will end before context size starts to matter"
+    },
+    {
+      "id": "reference-dont-paste",
+      "domain": "context",
+      "title": "Reference files, don't paste their contents",
+      "summary": "Pasted text is re-sent every turn for the rest of the session. A file path Claude reads once (or a subagent digests) costs a fraction over a long session.",
+      "fix": "Give the path, not the paste. For bulk logs/docs, have the distiller agent compress them before they enter the main context.",
+      "triggers": {
+        "intent": [
+          "context",
+          "cost"
+        ],
+        "keywords": [
+          "paste",
+          "pasted",
+          "here is the file",
+          "dump"
+        ],
+        "profile": [
+          [
+            "paste_dumps",
+            ">=",
+            3
+          ]
+        ]
+      },
+      "related": [
+        "subagents-for-exploration",
+        "context-hygiene"
+      ],
+      "source": {
+        "title": "Anthropic: Effective context engineering for AI agents",
+        "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+      },
+      "ref": "references/context-engineering.md",
+      "effort": "trivial",
+      "min_stakes": "throwaway",
+      "skip_when": "the file is genuinely small; a path plus a read costs more than the paste"
+    },
+    {
+      "id": "deterministic-vs-exploratory",
+      "domain": "model",
+      "title": "The core rule: deterministic vs exploratory",
+      "summary": "Deterministic work (mechanical, known-cause) scales with SPECIFICATION not model effort: tokens beyond the spec are waste. Exploratory work (research, unknown bugs, design) genuinely scales with tokens: don't starve it, contain it.",
+      "fix": "Classify the task first. Deterministic → tight spec, cheap model, mechanical checks. Exploratory → capable model, plan mode + subagents to keep it out of the execution context. Mixed → split into two phases.",
+      "triggers": {
+        "intent": [
+          "plan-task",
+          "which-model"
+        ],
+        "keywords": [
+          "how should i",
+          "plan this",
+          "approach",
+          "refactor",
+          "debug",
+          "design"
+        ],
+        "profile": []
+      },
+      "related": [
+        "model-selection",
+        "subagents-for-exploration",
+        "plan-mode"
+      ],
+      "source": {
+        "title": "Anthropic: Building effective agents",
+        "url": "https://www.anthropic.com/research/building-effective-agents"
+      },
+      "ref": "references/model-selection.md",
+      "effort": "trivial",
+      "min_stakes": "standard",
+      "skip_when": "the task is a one-liner where the shape is obvious"
+    },
+    {
+      "id": "effort-thinking",
+      "domain": "model",
+      "title": "Match thinking effort to the task",
+      "summary": "Adaptive thinking + the effort setting control how hard the model works. High effort on mechanical work is spend with no quality return; low effort on hard reasoning is a false economy that costs more to fix.",
+      "fix": "Use lower effort for routine and subagent work, higher where correctness is binding. Typing ultrathink now runs at xhigh effort on the 5.5 models, so keep it for hard problems. Don't disable thinking to save tokens; lower the effort.",
+      "triggers": {
+        "intent": [
+          "which-model",
+          "cost"
+        ],
+        "keywords": [
+          "thinking",
+          "effort",
+          "reasoning",
+          "budget"
+        ],
+        "profile": []
+      },
+      "related": [
+        "deterministic-vs-exploratory",
+        "model-selection"
+      ],
+      "source": {
+        "title": "Anthropic: Extended thinking",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/extended-thinking"
+      },
+      "ref": "references/model-selection.md",
+      "effort": "trivial",
+      "min_stakes": "throwaway",
+      "skip_when": "the task genuinely needs deep reasoning: lowering effort trades the answer for the bill",
+      "metric": "high_effort_share"
+    },
+    {
+      "id": "cache-warmth",
+      "domain": "caching",
+      "title": "Keep the cache warm; don't cold-restart",
+      "summary": "Cache reads cost 0.1x input; writes cost 1.25x (5-min TTL) / 2x (1h). A warm cache is a ~90% discount; a cold start re-writes the whole context at the write premium. Gaps longer than the TTL and same-task restarts are where warmth leaks.",
+      "fix": "Work in bursts inside the TTL and resume the previous session instead of starting fresh. Put stable content (system, tool defs) first so a small change doesn't invalidate everything after it.",
+      "triggers": {
+        "intent": [
+          "cost",
+          "context"
+        ],
+        "keywords": [
+          "cache",
+          "cold",
+          "restart",
+          "cache miss",
+          "warm"
+        ],
+        "profile": [
+          [
+            "cache_read_share",
+            "<",
+            0.65
+          ],
+          [
+            "restarts_quick",
+            ">=",
+            3
+          ]
+        ]
+      },
+      "related": [
+        "context-hygiene",
+        "context-budget"
+      ],
+      "source": {
+        "title": "Anthropic: Prompt caching",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+      },
+      "ref": "references/caching.md",
+      "effort": "trivial",
+      "min_stakes": "throwaway",
+      "skip_when": "read share is already above ~90%: there is no headroom left to win"
+    },
+    {
+      "id": "tool-choice",
+      "domain": "tools",
+      "title": "Choose (and describe) tools deliberately",
+      "summary": "Every tool definition is fixed context tax, re-sent every turn. Tools earn their place only when the task genuinely needs them, and a tool's description is the single biggest factor in whether the model uses it correctly.",
+      "fix": "Add a tool/MCP only for capability you actually use; write detailed descriptions. For a one-off, a plain prompt beats wiring a tool. /token-coach:cto connections shows what you're carrying.",
+      "triggers": {
+        "intent": [
+          "tools"
+        ],
+        "keywords": [
+          "tool",
+          "function",
+          "mcp",
+          "connector",
+          "integration",
+          "which tool"
+        ],
+        "profile": []
+      },
+      "related": [
+        "mcp-overhead",
+        "artifact-vs-project",
+        "build-a-skill"
+      ],
+      "source": {
+        "title": "Anthropic: Writing effective tools for AI agents",
+        "url": "https://www.anthropic.com/research/writing-tools-for-agents"
+      },
+      "ref": "references/context-engineering.md",
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "you use one tool for one thing and the choice was never open",
+      "metric": "base_context"
+    },
+    {
+      "id": "mcp-overhead",
+      "domain": "tools",
+      "title": "MCP servers cost context for as long as they're connected",
+      "summary": "MCP tool definitions are DEFERRED by default: only tool names and server instructions enter context until Claude actually uses a tool. So a connected-but-unused server is far cheaper than it used to be, but not free, and a server whose tools you do use pays the full definition cost from then on.",
+      "fix": "Stop disconnecting servers on principle; run /context for the live breakdown and disable only what shows up heavy. Where a CLI exists (gh, aws, gcloud) prefer it: it adds no per-tool listing at all.",
+      "triggers": {
+        "intent": [
+          "tools",
+          "context"
+        ],
+        "keywords": [
+          "mcp",
+          "server",
+          "connector",
+          "integration"
+        ],
+        "profile": []
+      },
+      "related": [
+        "tool-choice",
+        "context-budget",
+        "memory-placement"
+      ],
+      "source": {
+        "title": "Claude Code: Manage costs effectively",
+        "url": "https://code.claude.com/docs/en/costs"
+      },
+      "ref": "references/memory-architecture.md",
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "your servers are connected but unused: deferred loading already makes those cheap",
+      "metric": "base_context"
+    },
+    {
+      "id": "artifact-vs-project",
+      "domain": "tools",
+      "title": "Artifact vs project vs skill: match the container to the work",
+      "summary": "A one-off visual or document is an artifact (self-contained, disposable). Ongoing work with files and iteration is a project. A repeatable procedure you'll run again is a skill. Using the wrong container means rebuilding context you could have kept.",
+      "fix": "One-shot deliverable → artifact. Multi-file, evolving → project/repo. Same procedure 3+ times → build a skill (see build-a-skill).",
+      "triggers": {
+        "intent": [
+          "tools",
+          "plan-task"
+        ],
+        "keywords": [
+          "artifact",
+          "project",
+          "document",
+          "page",
+          "one-off",
+          "recurring"
+        ],
+        "profile": []
+      },
+      "related": [
+        "build-a-skill",
+        "tool-choice"
+      ],
+      "source": {
+        "title": "Anthropic: Equipping agents for the real world with Agent Skills",
+        "url": "https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills"
+      },
+      "ref": "references/session-roles.md",
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "the output is throwaway and nobody else will read it",
+      "metric": "none"
+    },
+    {
+      "id": "memory-placement",
+      "domain": "memory",
+      "title": "Put knowledge in the right tier",
+      "summary": "Five tiers: (1) always-loaded (CLAUDE.md/AGENTS.md) pays full price every turn; (2) on-demand (skills, digests) ~30-60 tokens idle; (3) session state; (4) external memory MCP (tool definitions load on first use, not at startup); (5) cold storage (git) free. Most waste is knowledge sitting one tier too high.",
+      "fix": "Move a 500-token procedure from Tier 1 to a skill (Tier 2) and it costs ~100x less over a month with zero content change. /token-coach:cto memory audits placement.",
+      "triggers": {
+        "intent": [
+          "memory",
+          "context"
+        ],
+        "keywords": [
+          "memory",
+          "remember",
+          "claude.md",
+          "agents.md",
+          "store",
+          "mem0",
+          "supermemory"
+        ],
+        "profile": []
+      },
+      "related": [
+        "context-budget",
+        "agents-md-portability",
+        "build-a-skill"
+      ],
+      "source": {
+        "title": "Anthropic: Effective context engineering for AI agents",
+        "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+      },
+      "ref": "references/memory-architecture.md",
+      "effort": "medium",
+      "min_stakes": "standard",
+      "skip_when": "CLAUDE.md is nearly empty: there is nothing mis-tiered yet",
+      "metric": "base_context"
+    },
+    {
+      "id": "agents-md-portability",
+      "domain": "memory",
+      "title": "One AGENTS.md serves every tool",
+      "summary": "AGENTS.md is the cross-tool standard (Codex, Cursor, Copilot…) and Claude Code reads it as a fallback when no CLAUDE.md exists. Maintaining CLAUDE.md and AGENTS.md as near-copies means paying twice and letting them drift.",
+      "fix": "Keep one file; symlink or standardize on AGENTS.md. /token-coach:cto memory detects duplication and drift and can wire it up.",
+      "triggers": {
+        "intent": [
+          "memory"
+        ],
+        "keywords": [
+          "agents.md",
+          "cross-tool",
+          "cursor",
+          "copilot",
+          "portable"
+        ],
+        "profile": []
+      },
+      "related": [
+        "memory-placement",
+        "context-budget"
+      ],
+      "source": {
+        "title": "Anthropic: Claude Code best practices",
+        "url": "https://code.claude.com/docs/en/best-practices"
+      },
+      "ref": "references/memory-architecture.md",
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "you only ever use one tool; portability buys nothing",
+      "metric": "none"
+    },
+    {
+      "id": "build-a-skill",
+      "domain": "workflow",
+      "title": "Turn a recurring task into a skill",
+      "summary": "If you've walked Claude through the same procedure several times, you're re-paying to re-specify it each session. A skill captures it once, loads only when relevant (Tier 2), and runs consistently.",
+      "fix": "When a task recurs 3+ times, build a skill for it (the skill-creator skill scaffolds one). CTO flags recurring shapes it detects in your history.",
+      "triggers": {
+        "intent": [
+          "recurring",
+          "workflow"
+        ],
+        "keywords": [
+          "again",
+          "every time",
+          "recurring",
+          "repeat",
+          "same task",
+          "each week",
+          "checklist",
+          "keep typing",
+          "keep doing"
+        ],
+        "profile": []
+      },
+      "related": [
+        "artifact-vs-project",
+        "memory-placement"
+      ],
+      "source": {
+        "title": "Anthropic: Equipping agents for the real world with Agent Skills",
+        "url": "https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills"
+      },
+      "ref": "references/session-roles.md",
+      "effort": "large",
+      "min_stakes": "standard",
+      "skip_when": "you have done this once or twice: skills pay off on recurrence, and building one for a one-off is pure loss",
+      "metric": "skill_share"
+    },
+    {
+      "id": "plan-mode",
+      "domain": "workflow",
+      "title": "Plan multi-file work before executing",
+      "summary": "For work that touches several files or has unknowns, planning first keeps exploration out of the execution context and turns a fuzzy goal into a deterministic spec: cheaper and higher quality than discovering as you edit.",
+      "fix": "Use plan mode for multi-file changes; let the plan become the spec for a contained execution phase. Pair with subagents for the discovery.",
+      "triggers": {
+        "intent": [
+          "plan-task",
+          "workflow"
+        ],
+        "keywords": [
+          "plan",
+          "multi-file",
+          "refactor",
+          "feature",
+          "migrate"
+        ],
+        "profile": []
+      },
+      "related": [
+        "deterministic-vs-exploratory",
+        "subagents-for-exploration",
+        "human-in-the-loop"
+      ],
+      "source": {
+        "title": "Anthropic: Claude Code best practices",
+        "url": "https://code.claude.com/docs/en/best-practices"
+      },
+      "ref": "references/prompting-patterns.md",
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "the task is a one-liner; planning it costs more than doing it"
+    },
+    {
+      "id": "human-in-the-loop",
+      "domain": "workflow",
+      "title": "Gate the irreversible steps",
+      "summary": "Autonomous is cheap until an irreversible or high-stakes step goes wrong; then it's the most expensive path. Verification and human approval belong exactly at the steps you can't take back: sends, deletes, deploys, money, org-visible changes.",
+      "fix": "Identify the irreversible steps up front and require confirmation there; let the reversible steps run unattended. Keep a rollback path for anything shipped.",
+      "triggers": {
+        "intent": [
+          "workflow",
+          "verification"
+        ],
+        "keywords": [
+          "deploy",
+          "delete",
+          "send",
+          "production",
+          "irreversible",
+          "approve",
+          "organization",
+          "team"
+        ],
+        "profile": []
+      },
+      "related": [
+        "verification-first",
+        "plan-mode"
+      ],
+      "source": {
+        "title": "Anthropic: Building effective agents",
+        "url": "https://www.anthropic.com/research/building-effective-agents"
+      },
+      "ref": "references/session-roles.md",
+      "effort": "small",
+      "min_stakes": "crucial",
+      "skip_when": "nothing in the task is irreversible or externally visible",
+      "metric": "none"
+    },
+    {
+      "id": "loop-hygiene",
+      "domain": "workflow",
+      "title": "Interrupt a turn the moment it goes wrong",
+      "summary": "A turn heading the wrong way still runs to completion at 5x output price, then pollutes the context you re-send. Zero interrupts over a heavy period usually means bad turns are running to the end.",
+      "fix": "Press Esc as soon as a turn is clearly off; re-steer with a corrected prompt rather than letting it finish and correcting after.",
+      "triggers": {
+        "intent": [
+          "cost",
+          "workflow"
+        ],
+        "keywords": [
+          "interrupt",
+          "wrong direction",
+          "stop",
+          "esc"
+        ],
+        "profile": [
+          [
+            "interrupts",
+            "==",
+            0
+          ]
+        ]
+      },
+      "related": [
+        "context-hygiene",
+        "output-format"
+      ],
+      "source": {
+        "title": "Anthropic: Claude Code best practices",
+        "url": "https://code.claude.com/docs/en/best-practices"
+      },
+      "ref": "references/context-engineering.md",
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "you are not running loops or scheduled work"
+    },
+    {
+      "id": "verification-first",
+      "domain": "verification",
+      "title": "Prefer mechanical verification over re-reading",
+      "summary": "For deterministic work, a test/compile/lint check is cheaper and more reliable than asking a premium model to re-read and judge output. Reserve model-based review (the critic agent) for judgment calls.",
+      "fix": "Make the success check mechanical where you can (tests, schema, compile). Use the critic agent for ranked review only where judgment is needed.",
+      "triggers": {
+        "intent": [
+          "verification"
+        ],
+        "keywords": [
+          "verify",
+          "review",
+          "check",
+          "test",
+          "correct",
+          "validate"
+        ],
+        "profile": []
+      },
+      "related": [
+        "success-criteria",
+        "human-in-the-loop",
+        "deterministic-vs-exploratory"
+      ],
+      "source": {
+        "title": "Anthropic: Building effective agents",
+        "url": "https://www.anthropic.com/research/building-effective-agents"
+      },
+      "ref": "references/prompting-patterns.md",
+      "effort": "small",
+      "min_stakes": "crucial",
+      "skip_when": "a throwaway experiment where being wrong costs nothing but a rerun"
+    },
+    {
+      "id": "caveman-terse",
+      "domain": "prompting",
+      "title": "Terse-output instruction (measured, honest)",
+      "summary": "A standing 'be terse' instruction cuts output tokens, but community claims of 60–75% savings benchmark closer to 14–21% in practice. Real, but don't oversell it, and never at the cost of output you actually need.",
+      "fix": "Add a terse-output rule for answer-only work; keep full output where you read the reasoning. See the library card for the measured numbers.",
+      "triggers": {
+        "intent": [
+          "cost",
+          "prompt-quality"
+        ],
+        "keywords": [
+          "terse",
+          "caveman",
+          "short output",
+          "brief"
+        ],
+        "profile": []
+      },
+      "related": [
+        "output-format"
+      ],
+      "source": {
+        "title": "Anthropic: Token-saving updates",
+        "url": "https://claude.com/resources/articles/token-saving-updates"
+      },
+      "ref": "references/techniques.md",
+      "effort": "trivial",
+      "min_stakes": "throwaway",
+      "skip_when": "the work is crucial: terseness trades clarity for tokens, and on high-stakes work that is the wrong trade",
+      "max_stakes": "standard"
+    },
+    {
+      "id": "handoff-note",
+      "domain": "workflow",
+      "title": "Hand off across a /clear instead of losing the thread",
+      "summary": "The deliberate alternative to auto-compaction: write a resume note so you can /clear a bloated session and continue without paying to carry all of it forward.",
+      "fix": "/token-coach:handoff writes HANDOFF.md; then /clear and paste it into the fresh session.",
+      "triggers": {
+        "intent": [
+          "context",
+          "workflow"
+        ],
+        "keywords": [
+          "handoff",
+          "resume",
+          "new session",
+          "clear",
+          "carry over",
+          "pick this up",
+          "pick it up",
+          "tomorrow",
+          "come back",
+          "stop now",
+          "where i was",
+          "stop for now",
+          "carry this"
+        ],
+        "profile": [
+          [
+            "heavy_context_sessions",
+            ">=",
+            2
+          ]
+        ]
+      },
+      "related": [
+        "context-hygiene",
+        "plan-mode"
+      ],
+      "source": {
+        "title": "Anthropic: Effective context engineering for AI agents",
+        "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+      },
+      "ref": "references/context-engineering.md",
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "the session is ending with nothing worth carrying forward",
+      "metric": "overrun_share"
+    },
+    {
+      "id": "compaction-cost",
+      "domain": "context",
+      "title": "/compact is itself a large request; /clear is free",
+      "summary": "Compaction reads the whole conversation in order to summarize it, so compacting a big context is one of the most expensive single requests in a session. Auto-compact fires near the window limit and costs the same. /clear, by contrast, costs nothing at all.",
+      "fix": "If you need continuity, compact early, while the context is still small, and steer it: `/compact Focus on the API changes and test output`. If you do not need continuity, use /clear instead: it is free. Put a '# Compact instructions' section in CLAUDE.md to set this once.",
+      "triggers": {
+        "intent": [
+          "context",
+          "cost"
+        ],
+        "keywords": [
+          "compact",
+          "auto-compact",
+          "clear",
+          "summarize",
+          "window full"
+        ],
+        "profile": [
+          [
+            "overrun_share",
+            ">",
+            0.1
+          ]
+        ]
+      },
+      "related": [
+        "clear-between-tasks",
+        "context-hygiene",
+        "handoff-note"
+      ],
+      "source": {
+        "title": "Claude Code: Manage costs effectively",
+        "url": "https://code.claude.com/docs/en/costs"
+      },
+      "ref": "references/context-engineering.md",
+      "effort": "trivial",
+      "min_stakes": "throwaway",
+      "skip_when": "never: choosing /clear over /compact is free and takes no setup"
+    },
+    {
+      "id": "clear-between-tasks",
+      "domain": "context",
+      "title": "Clear between unrelated tasks, and name the session first",
+      "summary": "Claude Code re-sends the full conversation on every request, so stale context from a finished task is paid for on every subsequent message of the next one. A one-line question in a day-old session still draws usage for the entire history.",
+      "fix": "When the task changes, /rename the session so you can find it, then /clear. Use /resume to come back to it later. Keep one task per session.",
+      "triggers": {
+        "intent": [
+          "context",
+          "cost"
+        ],
+        "keywords": [
+          "clear",
+          "new task",
+          "switch",
+          "stale",
+          "long session",
+          "resume"
+        ],
+        "profile": [
+          [
+            "overrun_share",
+            ">",
+            0.1
+          ]
+        ]
+      },
+      "related": [
+        "compaction-cost",
+        "cache-lifetime",
+        "handoff-note"
+      ],
+      "source": {
+        "title": "Claude Code: Manage costs effectively",
+        "url": "https://code.claude.com/docs/en/costs"
+      },
+      "ref": "references/context-engineering.md",
+      "effort": "trivial",
+      "min_stakes": "throwaway",
+      "skip_when": "you are still on the same task and the context is still earning its keep"
+    },
+    {
+      "id": "hook-preprocessing",
+      "domain": "tools",
+      "title": "Filter verbose output in a hook before Claude ever sees it",
+      "summary": "A PreToolUse hook can rewrite a command so only the relevant lines come back. Reading a 10,000-line log to find the errors can drop from tens of thousands of tokens to hundreds. The work happens in your shell, which is free.",
+      "fix": "Wrap noisy commands: have the hook append `| grep -E '(FAIL|ERROR)' | head -100` to test runs. This is the single highest-leverage token fix for anyone who runs test suites or reads logs in-session.",
+      "triggers": {
+        "intent": [
+          "context",
+          "cost",
+          "tools"
+        ],
+        "keywords": [
+          "log",
+          "test output",
+          "verbose",
+          "hook",
+          "noisy",
+          "grep",
+          "dump",
+          "lines into",
+          "floods",
+          "fills the chat",
+          "huge output",
+          "thousands of lines",
+          "into the chat"
+        ],
+        "profile": []
+      },
+      "related": [
+        "subagents-for-exploration",
+        "reference-dont-paste"
+      ],
+      "source": {
+        "title": "Claude Code: Manage costs effectively",
+        "url": "https://code.claude.com/docs/en/costs"
+      },
+      "ref": "references/context-engineering.md",
+      "effort": "medium",
+      "min_stakes": "standard",
+      "skip_when": "you do not repeatedly run noisy commands: a one-off log read is not worth a hook",
+      "metric": "tool_result_share"
+    },
+    {
+      "id": "batch-api",
+      "domain": "model",
+      "title": "Bulk work that can wait belongs in the Batch API: 50% off",
+      "summary": "The Message Batches API processes large volumes asynchronously at HALF the standard price, with most batches finishing in under an hour. Running bulk evaluation, classification or backfill interactively pays double for immediacy nobody needed.",
+      "fix": "Ask of any bulk job: does a human read the result in the next hour? If not, batch it. Interactive coding stays interactive; evals, migrations and one-off analyses over many inputs go to batch.",
+      "triggers": {
+        "intent": [
+          "cost",
+          "plan-task"
+        ],
+        "keywords": [
+          "bulk",
+          "batch",
+          "many files",
+          "backfill",
+          "evaluate",
+          "classify",
+          "overnight"
+        ],
+        "profile": []
+      },
+      "related": [
+        "deterministic-vs-exploratory",
+        "model-selection"
+      ],
+      "source": {
+        "title": "Anthropic: Batch processing",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+      },
+      "ref": "references/model-selection.md",
+      "effort": "large",
+      "min_stakes": "crucial",
+      "skip_when": "anything interactive: if a human is waiting on the result, the 50% is irrelevant"
+    },
+    {
+      "id": "agent-team-cost",
+      "domain": "workflow",
+      "title": "Agent teams cost roughly 7x a normal session",
+      "summary": "Each teammate is a separate Claude instance with its own context window, and each loads CLAUDE.md, MCP servers and skills on spawn. In plan mode the documented figure is about 7x a standard session, scaling with team size and how long each teammate runs.",
+      "fix": "Use Sonnet for teammates, keep teams small, keep spawn prompts focused, and shut teammates down when their work is done: an idle teammate keeps consuming until it exits.",
+      "triggers": {
+        "intent": [
+          "cost",
+          "workflow",
+          "plan-task"
+        ],
+        "keywords": [
+          "agent team",
+          "teammate",
+          "parallel",
+          "multi-agent",
+          "swarm"
+        ],
+        "profile": []
+      },
+      "related": [
+        "subagents-for-exploration",
+        "model-selection"
+      ],
+      "source": {
+        "title": "Claude Code: Manage costs effectively",
+        "url": "https://code.claude.com/docs/en/costs"
+      },
+      "ref": "references/session-roles.md",
+      "effort": "medium",
+      "min_stakes": "crucial",
+      "skip_when": "you are not using agent teams: the 7x does not apply to you",
+      "metric": "sidechain_share"
+    },
+    {
+      "id": "scheduled-task-cost",
+      "domain": "workflow",
+      "title": "A scheduled task re-sends your whole context every time it fires",
+      "summary": "Scheduled tasks and loops fire on their interval even while the session sits idle, and each firing sends the full conversation. A cheap-looking 5-minute poll on a large session is one of the fastest ways to burn a plan limit while doing nothing.",
+      "fix": "Put recurring automation on the longest interval that still works, and prefer a SessionEnd hook for anything that just needs to run periodically: it executes after the session and costs zero context tokens.",
+      "triggers": {
+        "intent": [
+          "cost",
+          "workflow",
+          "recurring"
+        ],
+        "keywords": [
+          "scheduled",
+          "cron",
+          "loop",
+          "poll",
+          "every 5 minutes",
+          "background"
+        ],
+        "profile": []
+      },
+      "related": [
+        "loop-hygiene",
+        "hook-preprocessing"
+      ],
+      "source": {
+        "title": "Claude Code: Manage costs effectively",
+        "url": "https://code.claude.com/docs/en/costs"
+      },
+      "ref": "references/session-roles.md",
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "you have no scheduled tasks or loops configured",
+      "metric": "cost_per_firing"
+    },
+    {
+      "id": "code-intelligence",
+      "domain": "tools",
+      "title": "Let a language server navigate instead of grepping and reading",
+      "summary": "Code intelligence plugins give precise symbol navigation, so one 'go to definition' replaces a grep plus reads of several candidate files. They also surface type errors after edits without running a compiler, catching mistakes before they cost a correction round-trip.",
+      "fix": "Install the code intelligence plugin for your language. The saving is in file reads avoided, which is usually the largest avoidable slice of an exploration session.",
+      "triggers": {
+        "intent": [
+          "context",
+          "cost",
+          "tools"
+        ],
+        "keywords": [
+          "navigate",
+          "symbol",
+          "definition",
+          "grep",
+          "typed",
+          "language server"
+        ],
+        "profile": []
+      },
+      "related": [
+        "reference-dont-paste",
+        "subagents-for-exploration"
+      ],
+      "source": {
+        "title": "Claude Code: Manage costs effectively",
+        "url": "https://code.claude.com/docs/en/costs"
+      },
+      "ref": "references/context-engineering.md",
+      "effort": "medium",
+      "min_stakes": "standard",
+      "skip_when": "an untyped language, or a project small enough to hold in your head",
+      "metric": "tool_result_share"
+    },
+    {
+      "id": "structured-outputs",
+      "domain": "tools",
+      "title": "Let the grammar guarantee the shape instead of retrying for it",
+      "summary": "Structured outputs constrain sampling so the response matches your schema on the first attempt. The alternative: prompt-coaxing plus a retry loop: pays for the whole generation again every time the JSON comes back malformed. The feature costs a small constant overhead (an injected system prompt), and the compiled grammar is cached for 24 hours.",
+      "fix": "Pass a schema via output_config.format, or set strict:true on the tool, and delete the retry loop. Keep the schema structure stable: changing its shape invalidates the 24h grammar cache, though renaming fields does not.",
+      "triggers": {
+        "intent": [
+          "tools",
+          "cost",
+          "verification"
+        ],
+        "keywords": [
+          "json",
+          "schema",
+          "parse",
+          "retry",
+          "malformed",
+          "structured output",
+          "invalid json",
+          "validation"
+        ],
+        "profile": []
+      },
+      "related": [
+        "output-format",
+        "tool-choice",
+        "verification-first"
+      ],
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "a one-off where you read the output yourself: a retry loop you run twice costs less than a schema you maintain forever",
+      "source": {
+        "title": "Anthropic: Structured outputs",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+      },
+      "ref": "references/prompting-patterns.md",
+      "metric": "none"
+    },
+    {
+      "id": "files-api",
+      "domain": "tools",
+      "title": "Upload once, but know it does not cut your input tokens",
+      "summary": "The Files API stores a document once and lets you reference it by file_id instead of re-uploading bytes on every request. Upload, download, list and delete are free. What it does NOT do is make the content cheaper: file content used in a Messages request is still priced as input tokens, exactly as if you had pasted it.",
+      "fix": "Use it for repeated reference to the same large document and for feeding the code execution tool: the win is latency, bandwidth and workflow, not token price. To actually cut the token cost of re-sent content, you want prompt caching, not the Files API.",
+      "triggers": {
+        "intent": [
+          "tools",
+          "cost"
+        ],
+        "keywords": [
+          "file",
+          "upload",
+          "pdf",
+          "document",
+          "attach",
+          "files api",
+          "dataset"
+        ],
+        "profile": []
+      },
+      "related": [
+        "cache-warmth",
+        "reference-dont-paste"
+      ],
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "you send the document once: uploading it first is a round trip you do not get back",
+      "source": {
+        "title": "Anthropic: Files API",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/files"
+      },
+      "ref": "references/context-engineering.md",
+      "metric": "none"
+    },
+    {
+      "id": "computer-use-cost",
+      "domain": "tools",
+      "title": "Screenshots are the bill in a computer-use loop",
+      "summary": "Each screenshot costs up to 4,784 input tokens on Claude 4.7 and later models (about 2,700 for a 1920x1080 screen), and an agent loop accumulates them fast. Keeping 20 or fewer images per request matters, and so does HOW you drop the old ones: pruning one per turn rewrites the cached prefix every turn and destroys cache warmth.",
+      "fix": "Prune screenshots in batches (about every 25 turns), not one per turn, so the cached prefix holds. Resize them before returning them: an oversized one is rejected, not shrunk. Zoom for detail instead of retaking the full screen.",
+      "triggers": {
+        "intent": [
+          "tools",
+          "cost",
+          "context"
+        ],
+        "keywords": [
+          "computer use",
+          "screenshot",
+          "browser",
+          "gui",
+          "click",
+          "automation",
+          "image"
+        ],
+        "profile": []
+      },
+      "related": [
+        "agent-team-cost",
+        "cache-warmth",
+        "context-hygiene",
+        "image-resolution"
+      ],
+      "effort": "medium",
+      "min_stakes": "standard",
+      "skip_when": "you are not driving a screen: none of this applies to text-only work",
+      "source": {
+        "title": "Anthropic: Computer use tool",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool"
+      },
+      "ref": "references/context-engineering.md",
+      "metric": "tool_result_share"
+    },
+    {
+      "id": "evals-not-vibes",
+      "domain": "verification",
+      "title": "Without an eval you are tuning prompts by vibes, and paying per guess",
+      "summary": "Every prompt change is a bet. With no way to score it you rerun the task, eyeball the output, and pay full price for each round, and you still cannot tell a real improvement from noise. Anthropic's guidance is blunt about the trade: prioritise VOLUME over per-case quality, because many automatically-graded cases beat a handful of hand-graded ones.",
+      "fix": "Build a small labelled set before tuning. Grade with code where the answer is checkable (exact match, string match); use an LLM grader with a Likert or binary scale only for genuinely subjective criteria like tone. Hand-grading does not scale and is the reason most prompt tuning never converges.",
+      "triggers": {
+        "intent": [
+          "verification",
+          "prompt-quality",
+          "plan-task"
+        ],
+        "keywords": [
+          "eval",
+          "evaluate",
+          "benchmark",
+          "test the prompt",
+          "measure",
+          "llm as judge",
+          "grading",
+          "regression",
+          "quality",
+          "how do i know",
+          "did it help",
+          "improved",
+          "better or worse",
+          "compare prompts",
+          "a/b",
+          "actually work",
+          "measure the change",
+          "prompt change",
+          "tune",
+          "tuning"
+        ],
+        "profile": []
+      },
+      "related": [
+        "success-criteria",
+        "verification-first",
+        "prompt-spec"
+      ],
+      "effort": "large",
+      "min_stakes": "crucial",
+      "skip_when": "a prompt you will run once: an eval harness for a single run is pure overhead",
+      "source": {
+        "title": "Anthropic: Define success criteria and build evaluations",
+        "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+      },
+      "ref": "references/prompting-patterns.md"
+    },
+    {
+      "id": "use-usage-command",
+      "domain": "tools",
+      "title": "Ask /usage for the live number instead of estimating it",
+      "summary": "Claude Code's own /usage reports the authoritative live figures: request count, the share of input tokens served from cache, misses with their likely cause, and attribution by skill, subagent, plugin and MCP server. Any estimate computed elsewhere is a reconstruction of what that command already knows exactly.",
+      "fix": "Run /usage for the ground truth, then act on the attribution: whichever skill, subagent or MCP server is taking the largest share is the first thing to question. Use /context for the live breakdown of what is loaded right now.",
+      "triggers": {
+        "intent": [
+          "cost",
+          "context",
+          "tools"
+        ],
+        "keywords": [
+          "how much",
+          "what am i spending",
+          "cache hit",
+          "live",
+          "right now",
+          "breakdown",
+          "attribution",
+          "what is using"
+        ],
+        "profile": []
+      },
+      "related": [
+        "cache-warmth",
+        "mcp-overhead",
+        "context-budget"
+      ],
+      "effort": "trivial",
+      "min_stakes": "throwaway",
+      "skip_when": "never: it is one command, costs almost nothing, and it is authoritative where everything else is inference",
+      "source": {
+        "title": "Claude Code: Manage costs effectively",
+        "url": "https://code.claude.com/docs/en/costs"
+      },
+      "ref": "references/context-engineering.md",
+      "metric": "none"
+    },
+    {
+      "id": "right-plan",
+      "domain": "model",
+      "title": "Check you are on the right plan before optimising a single token",
+      "summary": "Being on a plan two tiers above your actual usage wastes more money in a month than careful token discipline saves in a year, and the reverse is also true: paying API rates for consumption that a subscription would cover is the single most expensive mistake available. Plan limits bind on a rolling 5-hour window, not a monthly total, so a quiet month with one heavy afternoon still needs the larger plan.",
+      "fix": "Compare your API-equivalent monthly consumption and your peak 5-hour burst against what you actually pay. If consumption is a fraction of the plan price, downgrade. If you pay API rates for more than a plan costs, move to a plan. No vendor will tell you either of these.",
+      "triggers": {
+        "intent": [
+          "cost",
+          "which-model"
+        ],
+        "keywords": [
+          "plan",
+          "subscription",
+          "max",
+          "pro",
+          "downgrade",
+          "upgrade",
+          "tier",
+          "am i paying too much",
+          "worth it",
+          "api rates",
+          "billing"
+        ],
+        "profile": []
+      },
+      "related": [
+        "model-selection",
+        "batch-api"
+      ],
+      "effort": "trivial",
+      "min_stakes": "throwaway",
+      "skip_when": "you are on a free plan, in which case there is nothing to downgrade",
+      "source": {
+        "title": "Claude Code: Manage costs effectively",
+        "url": "https://code.claude.com/docs/en/costs"
+      },
+      "ref": "references/model-selection.md",
+      "metric": "none"
+    },
+    {
+      "id": "graphify-code",
+      "domain": "context",
+      "title": "Give the model a map of the code, not the whole tree",
+      "summary": "Pasting many files, or letting the agent open them one by one, fills the window with tokens the model mostly skims. A compact structure map (paths, key symbols, and how they depend) lets it pull only the files a task actually needs.",
+      "fix": "Before a multi-file task, hand over a short structure map (paths + key exports + who-calls-what) and let the model request specific files, instead of dumping the tree. For wide surveys, send the scout/distiller subagents and take back a digest.",
+      "triggers": {
+        "intent": [
+          "context",
+          "cost"
+        ],
+        "keywords": [
+          "codebase",
+          "whole repo",
+          "all the files",
+          "many files",
+          "entire project",
+          "read the repo",
+          "project structure",
+          "refactor across",
+          "dump the tree",
+          "across files"
+        ],
+        "profile": []
+      },
+      "related": [
+        "reference-dont-paste",
+        "subagents-for-exploration",
+        "context-budget"
+      ],
+      "source": {
+        "title": "Anthropic: Effective context engineering for AI agents",
+        "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+      },
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "a single file or a small, well-scoped change the model can hold at once"
+    },
+    {
+      "id": "skillopt",
+      "domain": "workflow",
+      "title": "Optimize a reusable SKILL.md with a training loop, not by hand (SkillOpt)",
+      "summary": "If you author a skill you reuse often, its wording is worth tuning like code. SkillOpt (open source, MIT) treats a SKILL.md as trainable text: it runs your task set through a model, proposes small edits, and keeps an edit only when a held-out split improves. A typical result is a ~920-token file with one to four edits accepted. It calls an external model API while training, so it spends tokens to save them later; the tuned file then runs locally against an unchanged model.",
+      "fix": "For a skill you reuse often: give SkillOpt a small task set with a held-out split, read its proposed edits by hand, and keep them only if held-out accuracy rose. Run it once, offline; a one-off prompt doesn't need it.",
+      "effort": "large",
+      "min_stakes": "standard",
+      "skip_when": "you are not authoring or maintaining a reusable skill file; for a single prompt, tune the prompt, not a trained skill",
+      "metric": "none",
+      "related": [
+        "build-a-skill"
+      ],
+      "source": {
+        "title": "microsoft/SkillOpt",
+        "url": "https://github.com/microsoft/SkillOpt"
+      },
+      "triggers": {
+        "intent": [
+          "workflow"
+        ],
+        "keywords": [
+          "skill",
+          "skill.md",
+          "skill file",
+          "optimize skill",
+          "skill authoring",
+          "reusable skill",
+          "agent skill",
+          "improve my skill"
+        ]
+      }
+    },
+    {
+      "id": "cache-lifetime",
+      "domain": "caching",
+      "title": "Know your actual cache lifetime: it is not always 5 minutes",
+      "summary": "Your main conversation's cache lives one hour on a subscription within your plan's usage, and five minutes on an API key, a cloud provider, or once you draw on usage credits. Subagents get five minutes either way. The first message after a longer gap reprocesses the whole context. Most 'keep it warm' advice assumes five minutes for everyone.",
+      "fix": "Know your regime: a plan gives the main conversation an hour, and five minutes once you draw on usage credits. On an API key, set promptCacheTtl to 1h if you often pause over five minutes; cache writes then cost more. `/token-coach:cto cache` shows which lifetime you really get.",
+      "triggers": {
+        "intent": [
+          "cost",
+          "context"
+        ],
+        "keywords": [
+          "cache",
+          "ttl",
+          "lifetime",
+          "warm",
+          "cold",
+          "expire",
+          "break"
+        ],
+        "profile": [
+          [
+            "cache_read_share",
+            "<",
+            0.75
+          ]
+        ]
+      },
+      "related": [
+        "cache-warmth",
+        "clear-between-tasks"
+      ],
+      "source": {
+        "title": "Claude Code: Prompt caching",
+        "url": "https://code.claude.com/docs/en/prompt-caching"
+      },
+      "ref": "references/caching.md",
+      "effort": "trivial",
+      "min_stakes": "throwaway",
+      "skip_when": "never: it is knowledge, not work, and knowing it changes how you pace everything else"
+    },
+    {
+      "id": "model-selection",
+      "domain": "model",
+      "title": "Pick the cheapest model that clears the bar",
+      "summary": "Model choice is the single biggest lever: Fable to Haiku 5.5 is a 100x input-price gap on prompts under 100K tokens (20x above, where Haiku 5.5's price rises fivefold). Mechanical work (renames, boilerplate, commit messages, summaries) runs fine one or two tiers down, though Haiku 5.5 tends to use more tokens per task, so compare cost per task, not per token.",
+      "fix": "Route mechanical tasks to Haiku or the scout and distiller agents: they start with a fresh, short context, so Haiku 5.5 stays under 100K at its lowest rate. Keep premium tiers for work where tokens buy quality. /token-coach:task picks per task.",
+      "triggers": {
+        "intent": [
+          "which-model",
+          "cost",
+          "plan-task"
+        ],
+        "keywords": [
+          "which model",
+          "model",
+          "opus",
+          "sonnet",
+          "haiku",
+          "cheaper"
+        ],
+        "profile": [
+          [
+            "premium_share",
+            ">",
+            0.85
+          ]
+        ]
+      },
+      "related": [
+        "deterministic-vs-exploratory",
+        "effort-thinking"
+      ],
+      "source": {
+        "title": "Anthropic: Models overview",
+        "url": "https://platform.claude.com/docs/en/models/overview"
+      },
+      "ref": "references/model-selection.md",
+      "effort": "trivial",
+      "min_stakes": "throwaway",
+      "skip_when": "never: it is one command and the largest single cost lever"
+    },
+    {
+      "id": "subagents-for-exploration",
+      "domain": "context",
+      "title": "Push wide reading into subagents",
+      "summary": "Wide search and bulk reading done in the main thread lands in (and taxes) your expensive context for the rest of the session. A subagent burns its own context and returns a small digest.",
+      "fix": "Use the scout agent for recon and the distiller for compression, at low effort (the Agent tool takes an effort level, or set CLAUDE_CODE_SUBAGENT_EFFORT for every subagent). Their digest becomes a tight spec for the execution phase.",
+      "triggers": {
+        "intent": [
+          "context",
+          "plan-task"
+        ],
+        "keywords": [
+          "explore",
+          "search the codebase",
+          "find where",
+          "research",
+          "recon"
+        ],
+        "profile": [
+          [
+            "subagent_share",
+            "<",
+            0.02
+          ]
+        ]
+      },
+      "related": [
+        "context-hygiene",
+        "deterministic-vs-exploratory",
+        "plan-mode"
+      ],
+      "source": {
+        "title": "Anthropic: Effective context engineering for AI agents",
+        "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+      },
+      "ref": "references/context-engineering.md",
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "you already know which file you need: delegation overhead exceeds one read"
+    },
+    {
+      "id": "programmatic-tool-calling",
+      "domain": "tools",
+      "title": "Let code call the tools when one task needs many tool calls",
+      "summary": "With programmatic tool calling on the Claude API, Claude writes code that calls your tools inside the code execution sandbox; only the final output enters context, not each tool result. Anthropic measured about 38% fewer billed input tokens on a 75-tool agent, and 20 to 40% on requests with 10 to 49 tools. Workflows with one or two calls per turn cost about 8% more.",
+      "fix": "When you build an agent on the API that chains many tool calls, add the code execution tool and set allowed_callers to code_execution on those tools. Keep direct calls for one-off lookups.",
+      "triggers": {
+        "intent": [
+          "tools",
+          "cost"
+        ],
+        "keywords": [
+          "tool call",
+          "tool calls",
+          "agent sdk",
+          "api agent",
+          "many tools",
+          "loop over",
+          "batch tool",
+          "programmatic",
+          "code execution",
+          "tools in a loop",
+          "calls tools",
+          "tool loop",
+          "30 tools",
+          "dozens of tools"
+        ],
+        "profile": []
+      },
+      "related": [
+        "code-mode-mcp",
+        "tool-choice",
+        "mcp-overhead"
+      ],
+      "source": {
+        "title": "Claude Platform: Programmatic tool calling",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling"
+      },
+      "effort": "medium",
+      "min_stakes": "standard",
+      "skip_when": "you use Claude Code rather than building on the API, or each turn makes only one or two tool calls",
+      "metric": "none"
+    },
+    {
+      "id": "code-mode-mcp",
+      "domain": "tools",
+      "title": "For a huge API, connect a Code Mode MCP server instead of one tool per endpoint",
+      "summary": "A Code Mode MCP server exposes two tools, search and execute, and Claude writes code against the API instead of loading a definition for every endpoint. Cloudflare's server covers 2,500+ endpoints in about 1,000 tokens instead of about 1.17 million.",
+      "fix": "When an MCP server for a large API offers a Code Mode version (Cloudflare's is https://mcp.cloudflare.com/mcp), connect that one and drop the one-tool-per-endpoint servers it replaces.",
+      "triggers": {
+        "intent": [
+          "tools",
+          "context",
+          "cost"
+        ],
+        "keywords": [
+          "code mode",
+          "cloudflare",
+          "openapi",
+          "many endpoints",
+          "huge api",
+          "mcp server",
+          "tool definitions"
+        ],
+        "profile": []
+      },
+      "related": [
+        "mcp-overhead",
+        "programmatic-tool-calling",
+        "tool-choice"
+      ],
+      "source": {
+        "title": "Cloudflare: Code Mode, give agents an entire API in 1,000 tokens",
+        "url": "https://blog.cloudflare.com/code-mode-mcp/"
+      },
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "your MCP servers have a handful of tools, or they are connected but unused (deferred loading already makes those cheap)",
+      "metric": "base_context"
+    },
+    {
+      "id": "idle-compaction",
+      "domain": "caching",
+      "title": "Idle compaction protects a long session across a break",
+      "summary": "Since Claude Code 2.1.299, the terminal compacts a conversation of 200K+ tokens left idle for about 54 minutes, before its one-hour prompt cache expires, so the next message does not reprocess the whole context. It is timed to the one-hour cache, so a five-minute cache has already expired by then. Since Claude Code 2.1.314 (30 Oct 2026) it also runs in Visual Studio Code and the Desktop app.",
+      "fix": "On a long session (terminal, and since 2.1.314 the Desktop app and Visual Studio Code), leave idle compaction on. Set CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS lower if your breaks start around 100K. Turn it off with \"idleCompaction\": false only if you need full detail after the break.",
+      "triggers": {
+        "intent": [
+          "cost",
+          "context"
+        ],
+        "keywords": [
+          "idle",
+          "break",
+          "compaction",
+          "compact",
+          "away",
+          "lunch",
+          "cache expire"
+        ],
+        "profile": []
+      },
+      "related": [
+        "cache-lifetime",
+        "cache-warmth"
+      ],
+      "source": {
+        "title": "Claude Code changelog 2.1.299",
+        "url": "https://code.claude.com/docs/en/changelog"
+      },
+      "effort": "trivial",
+      "min_stakes": "standard",
+      "skip_when": "Sessions under 200K tokens, or a five-minute cache (API key, cloud provider): by 54 minutes the cache is already gone."
+    },
+    {
+      "id": "openrouter-claude-code",
+      "domain": "caching",
+      "title": "Claude Code through OpenRouter: same token prices, a fee on credits, caching still works",
+      "summary": "OpenRouter bills Claude at the provider list price and adds 5.5% when you buy credits. Prompt caching works through it, and sticky routing keeps your requests on the provider holding your cache; about 10 idle minutes ends that routing.",
+      "fix": "Keep sessions moving: after about 10 idle minutes, expect a cache rebuild. If most of your spend is Claude, run the plan check: a Claude subscription can cost less than credits plus the 5.5% fee.",
+      "triggers": {
+        "intent": [
+          "cost",
+          "tools"
+        ],
+        "keywords": [
+          "openrouter",
+          "open router",
+          "anthropic_base_url",
+          "gateway",
+          "credits",
+          "byok",
+          "router"
+        ],
+        "profile": []
+      },
+      "related": [
+        "right-plan",
+        "cache-warmth",
+        "model-selection"
+      ],
+      "source": {
+        "title": "OpenRouter: prompt caching",
+        "url": "https://openrouter.ai/docs/guides/best-practices/prompt-caching"
+      },
+      "effort": "trivial",
+      "min_stakes": "standard",
+      "skip_when": "you use Claude Code with an Anthropic subscription or API key directly"
+    },
+    {
+      "id": "vet-before-install",
+      "domain": "tools",
+      "title": "Vet a third-party plugin, skill or MCP server before you install it",
+      "summary": "A plugin runs code as you: its hooks, MCP servers and bin/ files run outside the sandbox, and its skill text enters Claude's context as instructions. Anthropic does not verify third-party plugins, and auto-update can change the files after you reviewed them. A static scanner finds leads; reading the files decides.",
+      "fix": "Read a third-party plugin's hooks/hooks.json, .mcp.json and bin/ files before you install it, list it with claude plugin details on a clone, and scan it in static mode (SkillSpector, from Nvidia). Treat findings as leads to read.",
+      "triggers": {
+        "intent": [
+          "tools"
+        ],
+        "keywords": [
+          "install plugin",
+          "third-party plugin",
+          "community plugin",
+          "community skill",
+          "plugin safe",
+          "is it safe",
+          "trust this plugin",
+          "install a skill",
+          "skill from github",
+          "plugin from github",
+          "marketplace",
+          "malicious skill",
+          "plugin security",
+          "skill security"
+        ],
+        "profile": []
+      },
+      "related": [
+        "mcp-overhead",
+        "build-a-skill",
+        "test-skills-with-evals"
+      ],
+      "source": {
+        "title": "Claude Code: Plugin security and trust",
+        "url": "https://code.claude.com/docs/en/plugins/security"
+      },
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "you wrote the plugin yourself, or it ships no hooks, MCP servers or bin/ files and comes from a publisher you already trust",
+      "metric": "none"
+    },
+    {
+      "id": "test-skills-with-evals",
+      "domain": "verification",
+      "title": "Test a skill or plugin with evals, against a no-plugin baseline",
+      "summary": "Wording that reads well can still trigger on the wrong prompts or change nothing. claude plugin eval runs realistic prompts with graders and compares the result with running without the plugin, so you see what it contributes and catch regressions when you edit it or a new model ships. Rubric graders spend model tokens.",
+      "fix": "For a skill or plugin you share or reuse: run claude plugin eval init to draft cases, add a few prompts it must not trigger on, compare against the no-plugin baseline, and rerun after each edit or model change.",
+      "triggers": {
+        "intent": [
+          "verification",
+          "recurring"
+        ],
+        "keywords": [
+          "test my skill",
+          "test a skill",
+          "skill eval",
+          "plugin eval",
+          "evaluate skill",
+          "evaluate plugin",
+          "does my skill work",
+          "skill triggers",
+          "skill not triggering",
+          "regression in skill",
+          "skill quality",
+          "actually triggers",
+          "whether my skill",
+          "skill helps",
+          "measure my skill"
+        ],
+        "profile": []
+      },
+      "related": [
+        "build-a-skill",
+        "skillopt",
+        "evals-not-vibes"
+      ],
+      "source": {
+        "title": "Claude Code: Test plugins with evals",
+        "url": "https://code.claude.com/docs/en/plugin-evals"
+      },
+      "effort": "medium",
+      "min_stakes": "standard",
+      "skip_when": "a personal skill you run rarely: read its output instead",
+      "metric": "none"
+    },
+    {
+      "id": "cache-invalidators",
+      "domain": "caching",
+      "title": "What throws the cache away in the middle of a session",
+      "summary": "The cache matches from the start of each request, so one change near the top reprocesses everything after it. Mid-session these do it: switching model (every model has its own cache, and the opusplan setting switches on each plan-mode toggle), turning fast mode on or off, changing effort on older models, and, when tool search is off, connecting an MCP server or denying a whole tool. Editing files or CLAUDE.md, changing permission mode, invoking a skill and rewinding do not.",
+      "fix": "Choose model, effort and fast mode at the start of a session and leave them. For a side question on another model, use a subagent. To drop a wrong path, rewind instead of compacting. After a slow reply, the Prompt cache line in /usage names the likely cause.",
+      "triggers": {
+        "intent": [],
+        "keywords": [
+          "switch model",
+          "switching model",
+          "switched model",
+          "fast mode",
+          "opusplan",
+          "invalidate",
+          "cache miss",
+          "cache broke",
+          "cache keeps breaking",
+          "slow turn",
+          "mid-session",
+          "rewind"
+        ],
+        "profile": []
+      },
+      "related": [
+        "cache-warmth",
+        "cache-lifetime",
+        "model-selection"
+      ],
+      "source": {
+        "title": "Claude Code: How Claude Code uses prompt caching",
+        "url": "https://code.claude.com/docs/en/prompt-caching"
+      },
+      "ref": "references/caching.md",
+      "effort": "trivial",
+      "min_stakes": "throwaway",
+      "skip_when": "the session is small enough that a full re-read costs cents"
+    },
+    {
+      "id": "cache-cold-resume",
+      "domain": "caching",
+      "title": "Coming back to a big session after the cache has expired",
+      "summary": "The first reply after a break longer than the cache lifetime reprocesses the whole conversation at the cache-write price. For most people it is the most expensive single request they send, and on a plan it is what drains a usage limit after a break. Compacting at that point is no cheaper: with no cache left to read, the summary request reprocesses the same history.",
+      "fix": "Before a long break in a big session, write a handoff note and clear, then come back to a small context. Already back with a cold cache? Decide before typing: continue and pay the re-read once, or start fresh. `/token-coach:cto cache` shows what this has cost you.",
+      "triggers": {
+        "intent": [],
+        "keywords": [
+          "came back",
+          "come back",
+          "next day",
+          "next morning",
+          "yesterday",
+          "old session",
+          "resume",
+          "resumed",
+          "after a break",
+          "overnight",
+          "stale",
+          "went cold",
+          "cold cache"
+        ],
+        "profile": [
+          [
+            "read_share",
+            "<",
+            0.6
+          ]
+        ]
+      },
+      "related": [
+        "handoff-note",
+        "cache-lifetime",
+        "idle-compaction",
+        "compaction-cost"
+      ],
+      "source": {
+        "title": "Claude Code: How Claude Code uses prompt caching",
+        "url": "https://code.claude.com/docs/en/prompt-caching"
+      },
+      "ref": "references/caching.md",
+      "effort": "small",
+      "min_stakes": "throwaway",
+      "skip_when": "the session is under about 50K tokens: the re-read is small, just continue"
+    },
+    {
+      "id": "permission-scope",
+      "domain": "workflow",
+      "title": "Know what Claude Code may do without asking you",
+      "summary": "Permission rules are checked deny first, then ask, then allow, and a deny in any settings file wins. File reads inside the working folder never ask. An allow rule with a wildcard on an interpreter is close to allowing every command, and bypass mode skips prompts even for writes to .git and .claude. The rules are enforced by Claude Code, not by the model: an instruction in CLAUDE.md shapes what Claude tries, it does not restrict what is allowed.",
+      "fix": "Run `/token-coach:cto permissions` to see what your rules add up to and which are wider than they look. Move hard-to-undo commands from allow to ask, add deny rules for secret files such as Read(./.env), and keep bypass mode for a container.",
+      "triggers": {
+        "intent": [
+          "workflow"
+        ],
+        "keywords": [
+          "permission",
+          "allow rule",
+          "deny rule",
+          "bypass",
+          "skip permissions",
+          "what can claude do",
+          "what can it change",
+          "what can claude change",
+          "auto mode",
+          "accept edits",
+          "sandbox",
+          "unattended",
+          "leave it running",
+          "without asking"
+        ],
+        "profile": []
+      },
+      "related": [
+        "human-in-the-loop",
+        "vet-before-install"
+      ],
+      "source": {
+        "title": "Claude Code: Configure permissions",
+        "url": "https://code.claude.com/docs/en/permissions"
+      },
+      "ref": "references/session-roles.md",
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "a scratch folder with nothing in it worth protecting"
+    },
+    {
+      "id": "image-resolution",
+      "domain": "context",
+      "title": "Send images at the size the task needs, not the size you have",
+      "summary": "An image costs one visual token per 28x28 pixel patch. On Claude 4.7 and later models a 1920x1080 screenshot is about 2,700 tokens and the ceiling is 4,784 per image; older models cap at 1,568. A folder of full-size screenshots or product photos can cost more than the text around it.",
+      "fix": "Downscale before sending: about 1000x1000 (roughly 1,300 tokens) is enough to read a UI or a chart. Crop to the part that matters, and send the full size only when small text or fine detail is the point.",
+      "triggers": {
+        "intent": [
+          "context",
+          "cost"
+        ],
+        "keywords": [
+          "image",
+          "images",
+          "screenshot",
+          "screenshots",
+          "photo",
+          "photos",
+          "png",
+          "jpeg",
+          "vision",
+          "mockup",
+          "figma",
+          "design review",
+          "diagram"
+        ],
+        "profile": []
+      },
+      "related": [
+        "computer-use-cost",
+        "files-api"
+      ],
+      "source": {
+        "title": "Anthropic: Vision, resolution and token cost",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/vision"
+      },
+      "ref": "references/verticals.md",
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "one image in a short chat"
+    },
+    {
+      "id": "pdf-pages-cost",
+      "domain": "context",
+      "title": "A PDF page is billed twice: its text and its picture",
+      "summary": "Claude reads each PDF page as extracted text (typically 1,500 to 3,000 tokens) plus an image of the page (up to 1,568 visual tokens). A 100-page contract can be 300,000 tokens or more before you ask a question, and it is re-read on every turn that keeps it in context.",
+      "fix": "When charts and layout do not matter, extract the text first and send that, or send only the pages you need. Split long documents into sections, and cache the document when you ask several questions about it.",
+      "triggers": {
+        "intent": [
+          "context",
+          "cost"
+        ],
+        "keywords": [
+          "pdf",
+          "pdfs",
+          "contract",
+          "contracts",
+          "report",
+          "annual report",
+          "filing",
+          "prospectus",
+          "drhp",
+          "invoice",
+          "invoices",
+          "scanned",
+          "paper",
+          "papers",
+          "document"
+        ],
+        "profile": []
+      },
+      "related": [
+        "files-api",
+        "cache-warmth",
+        "citations-cut-output"
+      ],
+      "source": {
+        "title": "Anthropic: PDF support, cost",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/pdf-support"
+      },
+      "ref": "references/verticals.md",
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "a short PDF read once"
+    },
+    {
+      "id": "citations-cut-output",
+      "domain": "tools",
+      "title": "Turn on citations instead of asking for quotes",
+      "summary": "When you ask Claude to quote its sources, every quote is billed as output, the most expensive token. With citations turned on for a document, the quoted text comes back in a cited_text field that is not counted as output tokens, nor as input when you send it back, and every pointer is guaranteed to match the document.",
+      "fix": "For document question answering through the API, set citations to enabled on each document block and drop the 'quote the exact passage' instruction. Note it cannot be combined with structured outputs.",
+      "triggers": {
+        "intent": [
+          "tools",
+          "cost"
+        ],
+        "keywords": [
+          "citation",
+          "citations",
+          "quote",
+          "quotes",
+          "cite",
+          "source passage",
+          "exact passage",
+          "verbatim",
+          "rag",
+          "document q&a",
+          "question answering"
+        ],
+        "profile": []
+      },
+      "related": [
+        "pdf-pages-cost",
+        "output-format"
+      ],
+      "source": {
+        "title": "Anthropic: Citations, token costs",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/citations"
+      },
+      "ref": "references/verticals.md",
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "you need structured output from the same request, or the answer quotes nothing"
+    },
+    {
+      "id": "web-search-budget",
+      "domain": "tools",
+      "title": "Web search is billed per search, and the results stay in context",
+      "summary": "Web search costs $10 per 1,000 searches plus the results as input tokens, and those results are counted again on every later turn of the conversation. Web fetch has no fee beyond tokens, but one long page can be tens of thousands of tokens. A research agent left uncapped runs many searches per question.",
+      "fix": "Cap searches with max_uses, limit to the domains you trust, and fetch a known URL instead of searching for it. Set max_content_tokens on web fetch. For research that reads a lot, run it in a subagent so only the findings reach the main thread.",
+      "triggers": {
+        "intent": [
+          "tools",
+          "cost"
+        ],
+        "keywords": [
+          "web search",
+          "search the web",
+          "browse",
+          "research",
+          "deep research",
+          "web fetch",
+          "fetch the page",
+          "scrape",
+          "crawl",
+          "news",
+          "sources"
+        ],
+        "profile": []
+      },
+      "related": [
+        "subagents-for-exploration",
+        "context-budget"
+      ],
+      "source": {
+        "title": "Anthropic: Web search tool, usage and pricing",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool"
+      },
+      "ref": "references/verticals.md",
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "one quick lookup in a chat"
+    },
+    {
+      "id": "count-tokens-free",
+      "domain": "verification",
+      "title": "Measure the prompt before you run the job: counting tokens is free",
+      "summary": "The token counting endpoint returns the exact input size for a model at no charge, with its own rate limit. Estimating instead goes wrong in both directions, and counts from older models do not carry over: models from Opus 4.7 on use a tokenizer that produces up to about 35% more tokens for the same text.",
+      "fix": "Before a repeated job, count one real item and the shared instructions on the model you plan to use, then price the run with `/token-coach:cto job`. Recount after you change the model.",
+      "triggers": {
+        "intent": [
+          "verification",
+          "cost",
+          "plan-task"
+        ],
+        "keywords": [
+          "count tokens",
+          "token count",
+          "how many tokens",
+          "estimate",
+          "tokenizer",
+          "budget the job",
+          "before running"
+        ],
+        "profile": []
+      },
+      "related": [
+        "batch-api",
+        "model-selection"
+      ],
+      "source": {
+        "title": "Anthropic: Token counting, pricing",
+        "url": "https://platform.claude.com/docs/en/build-with-claude/token-counting"
+      },
+      "ref": "references/verticals.md",
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "a one-off request you will not repeat"
+    },
+    {
+      "id": "edit-dont-regenerate",
+      "domain": "prompting",
+      "title": "Ask for the changed part, not the whole thing again",
+      "summary": "Output costs five times input on every current model. Asking for a full rewrite of a 2,000-word draft or a long file to change one section pays for all of it again, and invites unrequested changes elsewhere that you then have to check.",
+      "fix": "Ask for only the changed paragraphs or a diff, name the section to change, and say 'leave everything else as it is'. For code, Claude Code already edits in place; for writing in a chat, ask for the replacement text only.",
+      "triggers": {
+        "intent": [
+          "prompting",
+          "cost"
+        ],
+        "keywords": [
+          "rewrite",
+          "redo",
+          "regenerate",
+          "revise",
+          "edit the draft",
+          "change one",
+          "whole thing again",
+          "full version",
+          "blog post",
+          "article",
+          "copy",
+          "email draft",
+          "newsletter"
+        ],
+        "profile": []
+      },
+      "related": [
+        "output-format",
+        "caveman-terse"
+      ],
+      "source": {
+        "title": "Anthropic: Pricing (output is 5x input)",
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+      },
+      "ref": "references/verticals.md",
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "the whole piece genuinely needs rewriting"
+    },
+    {
+      "id": "data-sample-not-dump",
+      "domain": "context",
+      "title": "Show the shape of the data, let code read the rest",
+      "summary": "Pasting a large CSV, a log or a query result into the chat bills every row as input on every turn, and the model is worse at arithmetic over raw rows than code is. The analysis needs the columns, a few rows and the question.",
+      "fix": "Give the schema and five to ten sample rows, then let code do the reading: in Claude Code, point at the file; through the API, use the code execution tool on an uploaded file. Ask for the answer and the method, not the full table back.",
+      "triggers": {
+        "intent": [
+          "context",
+          "cost"
+        ],
+        "keywords": [
+          "csv",
+          "excel",
+          "spreadsheet",
+          "xlsx",
+          "dataset",
+          "data analysis",
+          "rows",
+          "sql",
+          "query result",
+          "logs",
+          "log file",
+          "dataframe",
+          "pandas",
+          "analytics"
+        ],
+        "profile": []
+      },
+      "related": [
+        "reference-dont-paste",
+        "files-api",
+        "hook-preprocessing"
+      ],
+      "source": {
+        "title": "Anthropic: Code execution tool, usage and pricing",
+        "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool"
+      },
+      "ref": "references/verticals.md",
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "a table of a few dozen rows"
+    },
+    {
+      "id": "inference-geo-cost",
+      "domain": "model",
+      "title": "Pinning inference to the US costs 10% more",
+      "summary": "On Claude 4.6 and later models, setting inference_geo to us multiplies every price (input, output, cache writes and reads) by 1.1. Regional endpoints on cloud providers carry a similar premium. Teams sometimes set it for every request when only some data needs it.",
+      "fix": "Set it per request for the traffic your compliance rules actually cover, and leave the rest on the default global routing.",
+      "triggers": {
+        "intent": [
+          "model",
+          "cost"
+        ],
+        "keywords": [
+          "data residency",
+          "inference_geo",
+          "us only",
+          "us-only",
+          "region",
+          "regional",
+          "compliance",
+          "hipaa",
+          "gdpr",
+          "sovereign"
+        ],
+        "profile": []
+      },
+      "related": [
+        "model-selection"
+      ],
+      "source": {
+        "title": "Anthropic: Pricing, data residency",
+        "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+      },
+      "ref": "references/verticals.md",
+      "effort": "small",
+      "min_stakes": "standard",
+      "skip_when": "you do not set a region"
+    }
+  ],
+  "edges": [
+    {
+      "from": "prompt-spec",
+      "to": "success-criteria",
+      "type": "requires"
+    },
+    {
+      "from": "prompt-spec",
+      "to": "output-format",
+      "type": "requires"
+    },
+    {
+      "from": "prompt-spec",
+      "to": "examples-fewshot",
+      "type": "includes"
+    },
+    {
+      "from": "vague-ask",
+      "to": "prompt-spec",
+      "type": "fixed-by"
+    },
+    {
+      "from": "vague-ask",
+      "to": "success-criteria",
+      "type": "fixed-by"
+    },
+    {
+      "from": "output-format",
+      "to": "caveman-terse",
+      "type": "technique"
+    },
+    {
+      "from": "deterministic-vs-exploratory",
+      "to": "model-selection",
+      "type": "decides"
+    },
+    {
+      "from": "deterministic-vs-exploratory",
+      "to": "subagents-for-exploration",
+      "type": "contains-with"
+    },
+    {
+      "from": "deterministic-vs-exploratory",
+      "to": "plan-mode",
+      "type": "contains-with"
+    },
+    {
+      "from": "model-selection",
+      "to": "effort-thinking",
+      "type": "pairs-with"
+    },
+    {
+      "from": "context-budget",
+      "to": "context-hygiene",
+      "type": "pairs-with"
+    },
+    {
+      "from": "context-budget",
+      "to": "memory-placement",
+      "type": "pairs-with"
+    },
+    {
+      "from": "context-budget",
+      "to": "mcp-overhead",
+      "type": "includes"
+    },
+    {
+      "from": "context-hygiene",
+      "to": "handoff-note",
+      "type": "enables"
+    },
+    {
+      "from": "context-hygiene",
+      "to": "subagents-for-exploration",
+      "type": "pairs-with"
+    },
+    {
+      "from": "reference-dont-paste",
+      "to": "subagents-for-exploration",
+      "type": "pairs-with"
+    },
+    {
+      "from": "cache-warmth",
+      "to": "context-hygiene",
+      "type": "pairs-with"
+    },
+    {
+      "from": "tool-choice",
+      "to": "mcp-overhead",
+      "type": "includes"
+    },
+    {
+      "from": "tool-choice",
+      "to": "artifact-vs-project",
+      "type": "pairs-with"
+    },
+    {
+      "from": "artifact-vs-project",
+      "to": "build-a-skill",
+      "type": "escalates-to"
+    },
+    {
+      "from": "build-a-skill",
+      "to": "memory-placement",
+      "type": "pairs-with"
+    },
+    {
+      "from": "memory-placement",
+      "to": "agents-md-portability",
+      "type": "includes"
+    },
+    {
+      "from": "plan-mode",
+      "to": "human-in-the-loop",
+      "type": "pairs-with"
+    },
+    {
+      "from": "human-in-the-loop",
+      "to": "verification-first",
+      "type": "pairs-with"
+    },
+    {
+      "from": "verification-first",
+      "to": "success-criteria",
+      "type": "requires"
+    },
+    {
+      "from": "loop-hygiene",
+      "to": "output-format",
+      "type": "pairs-with"
+    },
+    {
+      "from": "compaction-cost",
+      "to": "clear-between-tasks",
+      "type": "alternative"
+    },
+    {
+      "from": "clear-between-tasks",
+      "to": "cache-lifetime",
+      "type": "interacts"
+    },
+    {
+      "from": "cache-lifetime",
+      "to": "cache-warmth",
+      "type": "refines"
+    },
+    {
+      "from": "context-budget",
+      "to": "hook-preprocessing",
+      "type": "mitigated-by"
+    },
+    {
+      "from": "subagents-for-exploration",
+      "to": "hook-preprocessing",
+      "type": "alternative"
+    },
+    {
+      "from": "deterministic-vs-exploratory",
+      "to": "batch-api",
+      "type": "enables"
+    },
+    {
+      "from": "loop-hygiene",
+      "to": "scheduled-task-cost",
+      "type": "requires"
+    },
+    {
+      "from": "mcp-overhead",
+      "to": "code-intelligence",
+      "type": "alternative"
+    },
+    {
+      "from": "output-format",
+      "to": "structured-outputs",
+      "type": "fixed-by"
+    },
+    {
+      "from": "verification-first",
+      "to": "evals-not-vibes",
+      "type": "requires"
+    },
+    {
+      "from": "success-criteria",
+      "to": "evals-not-vibes",
+      "type": "enables"
+    },
+    {
+      "from": "computer-use-cost",
+      "to": "cache-warmth",
+      "type": "interacts"
+    },
+    {
+      "from": "files-api",
+      "to": "cache-warmth",
+      "type": "alternative"
+    },
+    {
+      "from": "right-plan",
+      "to": "model-selection",
+      "type": "precedes"
+    },
+    {
+      "from": "use-usage-command",
+      "to": "mcp-overhead",
+      "type": "reveals"
+    },
+    {
+      "from": "graphify-code",
+      "to": "reference-dont-paste",
+      "type": "pairs-with"
+    },
+    {
+      "from": "graphify-code",
+      "to": "subagents-for-exploration",
+      "type": "pairs-with"
+    },
+    {
+      "from": "graphify-code",
+      "to": "context-budget",
+      "type": "pairs-with"
+    },
+    {
+      "from": "skillopt",
+      "to": "build-a-skill",
+      "type": "related"
+    },
+    {
+      "from": "cache-lifetime",
+      "to": "clear-between-tasks",
+      "type": "related"
+    },
+    {
+      "from": "model-selection",
+      "to": "deterministic-vs-exploratory",
+      "type": "related"
+    },
+    {
+      "from": "subagents-for-exploration",
+      "to": "context-hygiene",
+      "type": "related"
+    },
+    {
+      "from": "subagents-for-exploration",
+      "to": "deterministic-vs-exploratory",
+      "type": "related"
+    },
+    {
+      "from": "subagents-for-exploration",
+      "to": "plan-mode",
+      "type": "related"
+    },
+    {
+      "from": "programmatic-tool-calling",
+      "to": "tool-choice",
+      "type": "related"
+    },
+    {
+      "from": "programmatic-tool-calling",
+      "to": "mcp-overhead",
+      "type": "related"
+    },
+    {
+      "from": "code-mode-mcp",
+      "to": "mcp-overhead",
+      "type": "related"
+    },
+    {
+      "from": "code-mode-mcp",
+      "to": "programmatic-tool-calling",
+      "type": "related"
+    },
+    {
+      "from": "code-mode-mcp",
+      "to": "tool-choice",
+      "type": "related"
+    },
+    {
+      "from": "idle-compaction",
+      "to": "cache-lifetime",
+      "type": "related"
+    },
+    {
+      "from": "idle-compaction",
+      "to": "cache-warmth",
+      "type": "related"
+    },
+    {
+      "from": "openrouter-claude-code",
+      "to": "right-plan",
+      "type": "related"
+    },
+    {
+      "from": "openrouter-claude-code",
+      "to": "cache-warmth",
+      "type": "related"
+    },
+    {
+      "from": "openrouter-claude-code",
+      "to": "model-selection",
+      "type": "related"
+    },
+    {
+      "from": "vet-before-install",
+      "to": "mcp-overhead",
+      "type": "related"
+    },
+    {
+      "from": "vet-before-install",
+      "to": "build-a-skill",
+      "type": "related"
+    },
+    {
+      "from": "test-skills-with-evals",
+      "to": "build-a-skill",
+      "type": "related"
+    },
+    {
+      "from": "test-skills-with-evals",
+      "to": "skillopt",
+      "type": "related"
+    },
+    {
+      "from": "test-skills-with-evals",
+      "to": "evals-not-vibes",
+      "type": "related"
+    },
+    {
+      "from": "cache-invalidators",
+      "to": "cache-warmth",
+      "type": "refines"
+    },
+    {
+      "from": "cache-cold-resume",
+      "to": "handoff-note",
+      "type": "fixed-by"
+    },
+    {
+      "from": "cache-cold-resume",
+      "to": "cache-lifetime",
+      "type": "related"
+    },
+    {
+      "from": "permission-scope",
+      "to": "human-in-the-loop",
+      "type": "pairs-with"
+    },
+    {
+      "from": "permission-scope",
+      "to": "vet-before-install",
+      "type": "related"
+    },
+    {
+      "from": "pdf-pages-cost",
+      "to": "citations-cut-output",
+      "type": "pairs"
+    },
+    {
+      "from": "image-resolution",
+      "to": "computer-use-cost",
+      "type": "pairs"
+    },
+    {
+      "from": "data-sample-not-dump",
+      "to": "reference-dont-paste",
+      "type": "specialises"
+    },
+    {
+      "from": "count-tokens-free",
+      "to": "batch-api",
+      "type": "precedes"
+    }
+  ],
+  "metric_to_node": {
+    "read_share": "cache-warmth",
+    "premium_share": "model-selection",
+    "end_context": "context-hygiene",
+    "overrun_share": "compaction-cost",
+    "cost_per_session": "deterministic-vs-exploratory"
+  },
+  "domain_metric": {
+    "caching": "read_share",
+    "context": "overrun_share",
+    "model": "premium_share",
+    "verification": "none"
+  },
+  "domain_metric_note": "What each recommendation is graded on by the ROI ledger. Unlisted domains use cost_per_session. 'none' means no cost number can judge the advice (it may rightly cost more): it is still given, never counted as a saving. A node can override with its own 'metric'.",
+  "stakes_scale": [
+    "throwaway",
+    "standard",
+    "crucial"
+  ]
+}

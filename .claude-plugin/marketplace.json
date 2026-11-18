@@ -1,0 +1,15 @@
+{
+  "name": "token-coach-marketplace",
+  "description": "Marketplace for CTO (Token Coach), the Claude Code plugin.",
+  "owner": {
+    "name": "Token Coach",
+    "email": "hello@tokencoach.dev"
+  },
+  "plugins": [
+    {
+      "name": "token-coach",
+      "source": "./",
+      "description": "CTO tells you which Claude Code techniques are worth it for the task in front of you and which to skip, tells you when you are on the wrong plan (including when to pay less), and grades its own advice in dollars, saying plainly when it has not paid off. Local; your transcripts never leave your machine."
+    }
+  ]
+}

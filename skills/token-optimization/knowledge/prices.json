@@ -1,0 +1,147 @@
+{
+  "verified": "2026-10-23",
+  "corpus_version": 19,
+  "note": "USD per million tokens, [model-name fragment, input, output]. First substring match wins, so a specific fragment must sit above any shorter one it contains. Cache writes and reads are multiples of the input price. Edit here, then run `cto dev publish` and push; installs pick it up at their next daily check. tiers: [fragment, prompt-token threshold, input, output] replaces the row's price for a request whose prompt exceeds the threshold.",
+  "rows": [
+    [
+      "fable-5-1",
+      10.0,
+      50.0
+    ],
+    [
+      "mythos-5-1",
+      10.0,
+      50.0
+    ],
+    [
+      "fable-5",
+      10.0,
+      50.0
+    ],
+    [
+      "mythos",
+      10.0,
+      50.0
+    ],
+    [
+      "opus-5-5",
+      4.0,
+      20.0
+    ],
+    [
+      "opus-5",
+      5.0,
+      25.0
+    ],
+    [
+      "opus-4-8",
+      5.0,
+      25.0
+    ],
+    [
+      "opus-4-7",
+      5.0,
+      25.0
+    ],
+    [
+      "opus-4-6",
+      5.0,
+      25.0
+    ],
+    [
+      "opus-4-5",
+      5.0,
+      25.0
+    ],
+    [
+      "opus",
+      15.0,
+      75.0
+    ],
+    [
+      "sonnet-5",
+      2.0,
+      10.0
+    ],
+    [
+      "sonnet",
+      3.0,
+      15.0
+    ],
+    [
+      "haiku-5-5",
+      0.1,
+      0.5
+    ],
+    [
+      "haiku-4-5",
+      1.0,
+      5.0
+    ],
+    [
+      "3-5-haiku",
+      0.8,
+      4.0
+    ],
+    [
+      "haiku",
+      0.25,
+      1.25
+    ]
+  ],
+  "default": [
+    3.0,
+    15.0
+  ],
+  "multipliers": {
+    "cache_read": 0.1,
+    "cache_write_5m": 1.25,
+    "cache_write_1h": 2.0,
+    "batch": 0.5
+  },
+  "cache_read_override": [
+    [
+      "fable-5-1",
+      0.025
+    ],
+    [
+      "mythos-5-1",
+      0.025
+    ],
+    [
+      "opus-5-5",
+      0.05
+    ],
+    [
+      "sonnet-5-5",
+      0.05
+    ]
+  ],
+  "big_context": [
+    "fable",
+    "mythos",
+    "opus-5",
+    "opus-4-6",
+    "opus-4-7",
+    "opus-4-8",
+    "sonnet-4-6",
+    "sonnet-5",
+    "[1m]",
+    "haiku-5-5"
+  ],
+  "notes": {
+    "sonnet-5": "Sonnet 5 is $2/$10, not $3/$15: the launch price became standard and the scheduled rise was cancelled.",
+    "fable-5-1": "Fable 5.1 and Mythos 5.1 cache reads bill at 0.025x input, not 0.1x.",
+    "opus": "The bare 'opus' row is Opus 4.1 / 4.0 / 3 at $15/$75; every newer Opus has its own row above it.",
+    "haiku-5-5": "Haiku 5.5 is $0.10/$0.50, but a request whose prompt (input plus cache reads and writes) is over 100K tokens bills the whole request at $0.50/$2.50. Long Claude Code contexts cross that line often, so the cheap rate needs a short context, such as a fresh subagent.",
+    "batch": "Message Batches API: all usage at 50 percent of standard prices; stacks with prompt caching, where cache hits are best-effort."
+  },
+  "tiers": [
+    [
+      "haiku-5-5",
+      100000,
+      0.5,
+      2.5
+    ]
+  ]
+}

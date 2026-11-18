@@ -1,0 +1,51 @@
+{
+  "name": "token-coach",
+  "version": "0.52.0",
+  "description": "CTO tells you which Claude Code techniques are worth it for the task in front of you and which to skip, tells you when you are on the wrong plan (including when to pay less), and grades its own advice in dollars, saying plainly when it has not paid off. Local; your transcripts never leave your machine.",
+  "author": {
+    "name": "Token Coach",
+    "email": "hello@tokencoach.dev"
+  },
+  "displayName": "CTO (Token Coach)",
+  "homepage": "https://tokencoach.dev",
+  "repository": "https://github.com/tokencoach/token-coach",
+  "license": "Elastic-2.0",
+  "keywords": [
+    "claude-code",
+    "tokens",
+    "cost",
+    "plan",
+    "context",
+    "cache",
+    "prompt",
+    "usage"
+  ],
+  "icon": "./icon.png",
+  "documentationUrl": "https://tokencoach.dev/#how",
+  "supportUrl": "mailto:hello@tokencoach.dev",
+  "privacyPolicyUrl": "https://tokencoach.dev/legal/privacy",
+  "termsOfServiceUrl": "https://tokencoach.dev/legal/terms",
+  "userConfig": {
+    "email_to": {
+      "type": "string",
+      "title": "Weekly email: send to",
+      "description": "Optional. Where the weekly digest goes. Leave empty for no email."
+    },
+    "smtp_host": {
+      "type": "string",
+      "title": "Weekly email: SMTP server",
+      "description": "Optional. For example smtp.gmail.com."
+    },
+    "smtp_user": {
+      "type": "string",
+      "title": "Weekly email: SMTP username",
+      "description": "Optional. Usually your email address."
+    },
+    "smtp_password": {
+      "type": "string",
+      "title": "Weekly email: SMTP app password",
+      "description": "Optional. Kept in your system's secure credential store, never in a file.",
+      "sensitive": true
+    }
+  }
+}

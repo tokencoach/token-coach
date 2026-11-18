@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.DS_Store
+ops/pages/public/
+ops/pages/.wrangler/
+.wrangler/
+
+# built archives (ops/build_openai_package.py)
+dist/
+
+# rendered email previews (node mailer/test/engine.mjs)
+mailer/preview/
+
+# claude plugin eval output
+evals/results/

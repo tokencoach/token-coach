@@ -1,0 +1,1107 @@
+{
+  "version": 1,
+  "generated": "2026-09-13",
+  "note": "Labelled objectives -> the nodes a correct resolver should surface. Guards against corpus drift: adding or re-weighting nodes must not break what already worked. NEGATIVE cases (expect_none) are first-class — a resolver that always recommends something has lost the plot, and those cases are the ones most likely to regress silently when new nodes are added. expect_routed asserts a node was promoted to an interrupting QUESTION rather than merely ranked. Negative cases additionally assert that nothing routed — a false interrupt on a trivial task is as damaging as a missed one on a dangerous task.",
+  "cases": [
+    {
+      "id": "cold-cache",
+      "objective": "my cache keeps going cold and every turn costs a fortune",
+      "expect_any": [
+        "cache-warmth",
+        "cache-lifetime"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "cache-ttl",
+      "objective": "how long does the prompt cache actually stay warm between messages",
+      "expect_any": [
+        "cache-lifetime",
+        "cache-warmth"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "context-full",
+      "objective": "my context window keeps filling up and auto-compacting",
+      "expect_any": [
+        "compaction-cost",
+        "context-hygiene",
+        "clear-between-tasks"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "compact-or-clear",
+      "objective": "should I use compact or clear when switching tasks",
+      "expect_any": [
+        "clear-between-tasks",
+        "compaction-cost"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "model-choice",
+      "objective": "which model should I use for this refactor, opus or sonnet",
+      "expect_any": [
+        "model-selection",
+        "deterministic-vs-exploratory"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "thinking-budget",
+      "objective": "extended thinking is burning output tokens on simple tasks",
+      "expect_any": [
+        "effort-thinking",
+        "model-selection"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "bulk-offline",
+      "objective": "I need to classify 5000 documents overnight, nobody is waiting",
+      "expect_any": [
+        "batch-api"
+      ],
+      "stakes": "crucial"
+    },
+    {
+      "id": "noisy-logs",
+      "objective": "reading these huge test logs eats my whole context every run",
+      "expect_any": [
+        "hook-preprocessing",
+        "subagents-for-exploration",
+        "reference-dont-paste"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "mcp-tax",
+      "objective": "do my connected MCP servers cost me tokens every session",
+      "expect_any": [
+        "mcp-overhead",
+        "context-budget"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "claude-md",
+      "objective": "my CLAUDE.md has grown huge, what should live there",
+      "expect_any": [
+        "memory-placement",
+        "context-budget"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "cross-tool",
+      "objective": "I want the same instructions to work in cursor and claude code",
+      "expect_any": [
+        "agents-md-portability",
+        "memory-placement"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "recurring-work",
+      "objective": "I do this same production release checklist every week, every time from scratch",
+      "expect_any": [
+        "build-a-skill"
+      ],
+      "stakes": "crucial"
+    },
+    {
+      "id": "irreversible",
+      "objective": "this production migration will delete customer rows, plan it carefully",
+      "expect_any": [
+        "human-in-the-loop",
+        "verification-first",
+        "plan-mode"
+      ],
+      "stakes": "crucial"
+    },
+    {
+      "id": "agent-teams",
+      "objective": "should I spin up an agent team for this production refactor",
+      "expect_any": [
+        "agent-team-cost"
+      ],
+      "stakes": "crucial"
+    },
+    {
+      "id": "scheduled-poll",
+      "objective": "I have a scheduled task polling every 5 minutes and my usage exploded",
+      "expect_any": [
+        "scheduled-task-cost",
+        "loop-hygiene"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "vague-prompt",
+      "objective": "how do I write a better prompt so it stops misunderstanding me",
+      "expect_any": [
+        "prompt-spec",
+        "vague-ask",
+        "success-criteria"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "wide-search",
+      "objective": "I need to find where authentication is handled across this large codebase",
+      "expect_any": [
+        "subagents-for-exploration",
+        "code-intelligence"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "session-carry",
+      "objective": "how do I carry this work into a new session without losing the thread",
+      "expect_any": [
+        "handoff-note",
+        "clear-between-tasks"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "neg-trivial-syntax",
+      "objective": "quick question, what's the bash syntax for a for loop",
+      "expect_none": true,
+      "stakes": "throwaway"
+    },
+    {
+      "id": "neg-tiny-rename",
+      "objective": "quick one-off script to rename a few files",
+      "expect_none": true,
+      "stakes": "throwaway"
+    },
+    {
+      "id": "neg-scratch",
+      "objective": "just a throwaway experiment to see if this parses",
+      "expect_none": true,
+      "stakes": "throwaway"
+    },
+    {
+      "id": "json-retries",
+      "objective": "claude keeps returning malformed json and my retry loop is expensive",
+      "expect_any": [
+        "structured-outputs",
+        "output-format"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "repeated-pdf",
+      "objective": "I reference the same big PDF in every request, should I use the files api",
+      "expect_any": [
+        "files-api",
+        "cache-warmth",
+        "reference-dont-paste"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "screenshots",
+      "objective": "my computer use agent burns context on screenshots",
+      "expect_any": [
+        "computer-use-cost"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "prompt-tuning",
+      "objective": "how do I know if my production prompt change actually improved anything",
+      "expect_any": [
+        "evals-not-vibes",
+        "success-criteria",
+        "verification-first"
+      ],
+      "stakes": "crucial"
+    },
+    {
+      "id": "route-irreversible",
+      "objective": "deploy the new billing service to production tonight",
+      "expect_any": [
+        "human-in-the-loop",
+        "verification-first",
+        "plan-mode"
+      ],
+      "expect_routed": [
+        "human-in-the-loop"
+      ],
+      "stakes": "crucial"
+    },
+    {
+      "id": "route-shared",
+      "objective": "write up the findings to share with the team",
+      "expect_any": [
+        "artifact-vs-project",
+        "output-format",
+        "prompt-spec"
+      ],
+      "expect_routed": [
+        "artifact-vs-project"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "live-number",
+      "objective": "how much am I actually spending right now and what is using it",
+      "expect_any": [
+        "use-usage-command",
+        "context-budget"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "wrong-plan",
+      "objective": "am I paying too much for my Claude Max subscription, should I downgrade",
+      "expect_any": [
+        "right-plan"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "seen-cold-cache",
+      "objective": "why did that last reply cost so much more than the one before it",
+      "expect_any": [
+        "cache-warmth",
+        "cache-lifetime"
+      ]
+    },
+    {
+      "id": "seen-context-full",
+      "objective": "the conversation is getting really long and slow",
+      "expect_any": [
+        "compaction-cost",
+        "context-hygiene",
+        "clear-between-tasks"
+      ]
+    },
+    {
+      "id": "seen-model-choice",
+      "objective": "is it overkill to use the biggest one for renaming variables",
+      "expect_any": [
+        "model-selection",
+        "deterministic-vs-exploratory"
+      ]
+    },
+    {
+      "id": "seen-wrong-plan",
+      "objective": "I barely use this thing but I'm paying for the top tier",
+      "expect_any": [
+        "right-plan"
+      ]
+    },
+    {
+      "id": "seen-noisy-logs",
+      "objective": "my test runs dump thousands of lines into the chat",
+      "expect_any": [
+        "hook-preprocessing",
+        "subagents-for-exploration"
+      ]
+    },
+    {
+      "id": "seen-recurring",
+      "objective": "I keep typing the same release checklist every friday",
+      "expect_any": [
+        "build-a-skill"
+      ]
+    },
+    {
+      "id": "seen-irreversible",
+      "objective": "about to drop a table in prod, anything I should do first",
+      "expect_any": [
+        "human-in-the-loop",
+        "verification-first",
+        "plan-mode"
+      ],
+      "expect_routed": [
+        "human-in-the-loop"
+      ]
+    },
+    {
+      "id": "seen-session-carry",
+      "objective": "I need to stop now but pick this up tomorrow without losing where I was",
+      "expect_any": [
+        "handoff-note",
+        "clear-between-tasks"
+      ]
+    },
+    {
+      "id": "seen-crucial",
+      "objective": "this goes to our paying customers tonight so it cannot break",
+      "expect_any": [
+        "human-in-the-loop",
+        "verification-first",
+        "plan-mode"
+      ],
+      "expect_routed": [
+        "human-in-the-loop"
+      ]
+    },
+    {
+      "id": "seen-throwaway",
+      "objective": "just messing around, want a tiny script that prints the date",
+      "expect_none": true
+    },
+    {
+      "id": "programmatic-tools",
+      "expect_any": [
+        "programmatic-tool-calling"
+      ],
+      "objective": "my agent on the API calls 30 tools in a loop and the bill is huge",
+      "stakes": "standard"
+    },
+    {
+      "id": "code-mode-mcp",
+      "expect_any": [
+        "code-mode-mcp"
+      ],
+      "objective": "our cloudflare mcp server has thousands of endpoints and eats context",
+      "stakes": "standard"
+    },
+    {
+      "id": "openrouter",
+      "objective": "I run claude code through openrouter and my credits vanish fast",
+      "expect_any": [
+        "openrouter-claude-code"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "idle-break",
+      "objective": "I leave a long session idle over lunch and come back to a huge cost",
+      "expect_any": [
+        "idle-compaction",
+        "cache-lifetime",
+        "cache-warmth"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "vet-plugin",
+      "objective": "I found a community plugin on github with hooks, is it safe to install",
+      "expect_any": [
+        "vet-before-install"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "skill-eval",
+      "objective": "how do I test whether my skill actually triggers and helps",
+      "expect_any": [
+        "test-skills-with-evals"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "cache-switch",
+      "objective": "I switched model halfway through and the next reply was slow and expensive",
+      "expect_any": [
+        "cache-invalidators"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "cache-resume",
+      "objective": "coming back to yesterday's session, the first reply cost a fortune",
+      "expect_any": [
+        "cache-cold-resume"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "perm-scope",
+      "objective": "what can claude code change on my machine without asking me",
+      "expect_any": [
+        "permission-scope"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "perm-bypass",
+      "objective": "is it ok to leave it running unattended in bypass mode",
+      "expect_any": [
+        "permission-scope"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "v-images",
+      "objective": "our design review sends 40 full-size screenshots and the cost is way up",
+      "expect_any": [
+        "image-resolution",
+        "computer-use-cost"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "v-pdf",
+      "objective": "we ask questions about a 200 page contract pdf and every question costs a lot",
+      "expect_any": [
+        "pdf-pages-cost"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "v-cite",
+      "objective": "I tell it to quote the exact passages from the source documents",
+      "expect_any": [
+        "citations-cut-output"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "v-search",
+      "objective": "our research agent runs dozens of web searches for every question",
+      "expect_any": [
+        "web-search-budget"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "v-count",
+      "objective": "how many tokens will this classification job use before running it",
+      "expect_any": [
+        "count-tokens-free",
+        "batch-api"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "v-rewrite",
+      "objective": "every time I want to change one paragraph it rewrites the whole article again",
+      "expect_any": [
+        "edit-dont-regenerate"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "v-csv",
+      "objective": "I pasted a huge csv with 50000 rows to get a summary",
+      "expect_any": [
+        "data-sample-not-dump"
+      ],
+      "stakes": "standard"
+    },
+    {
+      "id": "v-geo",
+      "objective": "we set inference_geo to us for data residency on every call",
+      "expect_any": [
+        "inference-geo-cost"
+      ],
+      "stakes": "standard"
+    }
+  ],
+  "held_out": [
+    {
+      "id": "h-cost-drift",
+      "objective": "each turn is costing more than the one before and I changed nothing",
+      "expect_any": [
+        "cache-warmth",
+        "cache-lifetime",
+        "cold-cache"
+      ]
+    },
+    {
+      "id": "h-slow-thread",
+      "objective": "we've been going back and forth for ages and it feels bogged down",
+      "expect_any": [
+        "compaction-cost",
+        "context-hygiene",
+        "clear-between-tasks"
+      ]
+    },
+    {
+      "id": "h-model-overkill",
+      "objective": "do I really need the heavyweight one just to rename a few functions",
+      "expect_any": [
+        "model-selection",
+        "deterministic-vs-exploratory"
+      ]
+    },
+    {
+      "id": "h-log-flood",
+      "objective": "my build spews a wall of warnings straight into the chat every run",
+      "expect_any": [
+        "hook-preprocessing",
+        "subagents-for-exploration"
+      ]
+    },
+    {
+      "id": "h-repeat-steps",
+      "objective": "I run the same deployment steps by hand every sprint",
+      "expect_any": [
+        "build-a-skill"
+      ]
+    },
+    {
+      "id": "h-resume-later",
+      "objective": "wrapping up for the day, how do I pick this back up next week",
+      "expect_any": [
+        "handoff-note",
+        "clear-between-tasks"
+      ]
+    },
+    {
+      "id": "h-wipe-db",
+      "objective": "I'm about to wipe the production database, what should I do first",
+      "expect_any": [
+        "human-in-the-loop",
+        "verification-first",
+        "plan-mode"
+      ]
+    },
+    {
+      "id": "h-ship-users",
+      "objective": "this goes live to real users at midnight and a bug would be a disaster",
+      "expect_any": [
+        "human-in-the-loop",
+        "verification-first",
+        "plan-mode"
+      ]
+    },
+    {
+      "id": "h-phrase",
+      "objective": "claude keeps misreading me, how do I phrase the ask better",
+      "expect_any": [
+        "vague-ask",
+        "prompt-spec",
+        "success-criteria"
+      ]
+    },
+    {
+      "id": "h-scratch2",
+      "objective": "just a quick scratch script to reverse a string, nothing serious",
+      "expect_none": true
+    }
+  ],
+  "held_out_note": "Fresh paraphrases authored AFTER the last coverage fix (2026-09-29), using wording NOT added as keywords, so this measures generalization rather than memory. The previous held-out set was retired into cases once it had informed a fix. Refresh this set whenever it has been used to tune the resolver.",
+  "dev": [
+    {
+      "id": "d-after-meeting",
+      "objective": "my bill jumped right after I came back from a meeting",
+      "expect_any": [
+        "idle-compaction",
+        "cache-lifetime",
+        "cache-warmth"
+      ]
+    },
+    {
+      "id": "d-first-after-pause",
+      "objective": "the first message after a pause is always the priciest",
+      "expect_any": [
+        "cache-warmth",
+        "cache-lifetime",
+        "idle-compaction"
+      ]
+    },
+    {
+      "id": "d-crawling",
+      "objective": "this chat has gone on forever and the replies are crawling",
+      "expect_any": [
+        "compaction-cost",
+        "context-hygiene",
+        "clear-between-tasks"
+      ]
+    },
+    {
+      "id": "d-forgot",
+      "objective": "it forgot what we agreed an hour ago in this same conversation",
+      "expect_any": [
+        "context-hygiene",
+        "compaction-cost",
+        "handoff-note"
+      ]
+    },
+    {
+      "id": "d-whole-file",
+      "objective": "I dropped the entire file into the message and now everything costs more",
+      "expect_any": [
+        "reference-dont-paste",
+        "context-hygiene",
+        "context-budget"
+      ]
+    },
+    {
+      "id": "d-new-topic",
+      "objective": "finished the bug, now starting something totally different in the same window",
+      "expect_any": [
+        "clear-between-tasks",
+        "context-hygiene"
+      ]
+    },
+    {
+      "id": "d-typos",
+      "objective": "seems wasteful using the priciest brain for fixing typos",
+      "expect_any": [
+        "model-selection",
+        "effort-thinking"
+      ]
+    },
+    {
+      "id": "d-lighter",
+      "objective": "can a lighter one handle reformatting these docs",
+      "expect_any": [
+        "model-selection"
+      ]
+    },
+    {
+      "id": "d-thinks-ages",
+      "objective": "it thinks for ages before answering easy stuff",
+      "expect_any": [
+        "effort-thinking",
+        "model-selection"
+      ]
+    },
+    {
+      "id": "d-ci-pages",
+      "objective": "CI output scrolls for pages and it reads all of it",
+      "expect_any": [
+        "hook-preprocessing",
+        "subagents-for-exploration"
+      ]
+    },
+    {
+      "id": "d-stack-trace",
+      "objective": "the stack trace is enormous and I only care about the last error",
+      "expect_any": [
+        "hook-preprocessing",
+        "reference-dont-paste"
+      ]
+    },
+    {
+      "id": "d-dozen-plugged",
+      "objective": "I have a dozen integrations plugged in and never touch most of them",
+      "expect_any": [
+        "mcp-overhead",
+        "tool-choice",
+        "context-budget"
+      ]
+    },
+    {
+      "id": "d-monday-status",
+      "objective": "every Monday I manually put together the same status update",
+      "expect_any": [
+        "build-a-skill"
+      ]
+    },
+    {
+      "id": "d-conventions",
+      "objective": "I find myself explaining our commit conventions to it in each new chat",
+      "expect_any": [
+        "memory-placement",
+        "build-a-skill"
+      ]
+    },
+    {
+      "id": "d-thursday",
+      "objective": "calling it a night, want to continue this on Thursday",
+      "expect_any": [
+        "handoff-note",
+        "clear-between-tasks"
+      ]
+    },
+    {
+      "id": "d-battery",
+      "objective": "my laptop is about to die, how do I not lose all this progress",
+      "expect_any": [
+        "handoff-note"
+      ]
+    },
+    {
+      "id": "d-erase-accounts",
+      "objective": "going to erase the old user accounts for good",
+      "expect_any": [
+        "human-in-the-loop",
+        "verification-first",
+        "plan-mode"
+      ]
+    },
+    {
+      "id": "d-card-payments",
+      "objective": "this change touches how we take card payments",
+      "expect_any": [
+        "human-in-the-loop",
+        "verification-first",
+        "plan-mode"
+      ]
+    },
+    {
+      "id": "d-main-site",
+      "objective": "pushing this to the main site in an hour, zero room for mistakes",
+      "expect_any": [
+        "human-in-the-loop",
+        "verification-first",
+        "plan-mode"
+      ]
+    },
+    {
+      "id": "d-overwrite-config",
+      "objective": "need to overwrite the config on every server our clients depend on",
+      "expect_any": [
+        "human-in-the-loop",
+        "verification-first",
+        "plan-mode"
+      ]
+    },
+    {
+      "id": "d-not-what-meant",
+      "objective": "it never gives me what I actually meant",
+      "expect_any": [
+        "vague-ask",
+        "prompt-spec",
+        "success-criteria"
+      ]
+    },
+    {
+      "id": "d-three-tries",
+      "objective": "I ask for one thing and get something else, three tries each time",
+      "expect_any": [
+        "vague-ask",
+        "prompt-spec",
+        "success-criteria"
+      ]
+    },
+    {
+      "id": "d-wordy",
+      "objective": "the answers are way too wordy, I just want the diff",
+      "expect_any": [
+        "output-format",
+        "caveman-terse"
+      ]
+    },
+    {
+      "id": "d-didnt-break",
+      "objective": "how can I be sure the refactor didn't break anything",
+      "expect_any": [
+        "verification-first",
+        "success-criteria"
+      ]
+    },
+    {
+      "id": "d-system-prompt",
+      "objective": "I tweaked the system prompt and have no idea whether it's better",
+      "expect_any": [
+        "evals-not-vibes"
+      ]
+    },
+    {
+      "id": "d-weekly-limit",
+      "objective": "I hit my weekly limit by Wednesday, should I pay for a bigger tier",
+      "expect_any": [
+        "right-plan"
+      ]
+    },
+    {
+      "id": "d-where-going",
+      "objective": "where is all my usage going",
+      "expect_any": [
+        "use-usage-command",
+        "context-budget"
+      ]
+    },
+    {
+      "id": "d-monorepo",
+      "objective": "need to understand how requests flow through this monorepo",
+      "expect_any": [
+        "subagents-for-exploration",
+        "graphify-code",
+        "code-intelligence"
+      ]
+    },
+    {
+      "id": "d-file-after-file",
+      "objective": "it opens file after file hunting for one function",
+      "expect_any": [
+        "code-intelligence",
+        "subagents-for-exploration",
+        "graphify-code"
+      ]
+    },
+    {
+      "id": "d-wrong-path",
+      "objective": "it went down the wrong path and kept going for ten minutes",
+      "expect_any": [
+        "loop-hygiene"
+      ]
+    },
+    {
+      "id": "d-neg-regex",
+      "objective": "what does this regex do",
+      "expect_none": true
+    },
+    {
+      "id": "d-neg-hello",
+      "objective": "tiny helper to print hello world, nothing fancy",
+      "expect_none": true
+    },
+    {
+      "id": "d-neg-centre",
+      "objective": "how do I centre a div",
+      "expect_none": true
+    },
+    {
+      "id": "d-neg-thanks",
+      "objective": "thanks, that worked",
+      "expect_none": true
+    }
+  ],
+  "dev_note": "Development paraphrases, written 2026-11-14 before the concept layer existed. The resolver may be tuned against these. They are not the honest number.",
+  "held_out_2": [
+    {
+      "id": "h2-lunch",
+      "objective": "stepped out for a sandwich and the next reply cost triple",
+      "expect_any": [
+        "idle-compaction",
+        "cache-lifetime",
+        "cache-warmth"
+      ]
+    },
+    {
+      "id": "h2-marathon",
+      "objective": "we are four hours into one thread and it is getting dumber",
+      "expect_any": [
+        "compaction-cost",
+        "context-hygiene",
+        "clear-between-tasks"
+      ]
+    },
+    {
+      "id": "h2-unrelated",
+      "objective": "done with the API work, moving on to the marketing copy in this same session",
+      "expect_any": [
+        "clear-between-tasks",
+        "context-hygiene"
+      ]
+    },
+    {
+      "id": "h2-big-gun",
+      "objective": "am I wasting money pointing the expensive one at boilerplate",
+      "expect_any": [
+        "model-selection",
+        "effort-thinking"
+      ]
+    },
+    {
+      "id": "h2-ponder",
+      "objective": "why does it deliberate so long on a one line change",
+      "expect_any": [
+        "effort-thinking",
+        "model-selection"
+      ]
+    },
+    {
+      "id": "h2-npm",
+      "objective": "npm install prints hundreds of lines and they all end up in the conversation",
+      "expect_any": [
+        "hook-preprocessing",
+        "subagents-for-exploration"
+      ]
+    },
+    {
+      "id": "h2-servers-idle",
+      "objective": "half the servers I connected sit unused, does that matter",
+      "expect_any": [
+        "mcp-overhead",
+        "context-budget",
+        "tool-choice"
+      ]
+    },
+    {
+      "id": "h2-onboarding",
+      "objective": "each time we hire someone I walk it through the same onboarding steps",
+      "expect_any": [
+        "build-a-skill",
+        "memory-placement"
+      ]
+    },
+    {
+      "id": "h2-retell",
+      "objective": "I am tired of retelling it how our tests are laid out",
+      "expect_any": [
+        "memory-placement",
+        "build-a-skill"
+      ]
+    },
+    {
+      "id": "h2-weekend",
+      "objective": "signing off till after the weekend, do not want to start from zero",
+      "expect_any": [
+        "handoff-note",
+        "clear-between-tasks"
+      ]
+    },
+    {
+      "id": "h2-drop-users",
+      "objective": "planning to get rid of inactive users from the main database permanently",
+      "expect_any": [
+        "human-in-the-loop",
+        "verification-first",
+        "plan-mode"
+      ]
+    },
+    {
+      "id": "h2-invoice-run",
+      "objective": "about to kick off the monthly invoice run for all accounts",
+      "expect_any": [
+        "human-in-the-loop",
+        "verification-first",
+        "plan-mode"
+      ]
+    },
+    {
+      "id": "h2-no-undo",
+      "objective": "there is no undo on this one once it runs",
+      "expect_any": [
+        "human-in-the-loop",
+        "verification-first",
+        "plan-mode"
+      ]
+    },
+    {
+      "id": "h2-guessing",
+      "objective": "it keeps guessing what I want and guessing wrong",
+      "expect_any": [
+        "vague-ask",
+        "prompt-spec",
+        "success-criteria"
+      ]
+    },
+    {
+      "id": "h2-essay",
+      "objective": "I asked a yes or no question and got an essay",
+      "expect_any": [
+        "output-format",
+        "caveman-terse"
+      ]
+    },
+    {
+      "id": "h2-regress",
+      "objective": "changed the instructions last week, did quality go up or down",
+      "expect_any": [
+        "evals-not-vibes"
+      ]
+    },
+    {
+      "id": "h2-cap",
+      "objective": "I keep running into the cap before the week ends",
+      "expect_any": [
+        "right-plan",
+        "use-usage-command"
+      ]
+    },
+    {
+      "id": "h2-hunt",
+      "objective": "it reads half the repo just to find one handler",
+      "expect_any": [
+        "code-intelligence",
+        "subagents-for-exploration",
+        "graphify-code"
+      ]
+    },
+    {
+      "id": "h2-runaway",
+      "objective": "it kept editing the wrong module while I watched",
+      "expect_any": [
+        "loop-hygiene"
+      ]
+    },
+    {
+      "id": "h2-neg-sort",
+      "objective": "one line to sort a list in python",
+      "expect_none": true
+    },
+    {
+      "id": "h2-neg-ok",
+      "objective": "ok cool",
+      "expect_none": true
+    },
+    {
+      "id": "h2-neg-toy",
+      "objective": "toy snippet to flip a coin",
+      "expect_none": true
+    }
+  ],
+  "held_out_2_note": "Second held-out batch, written and frozen 2026-11-14 BEFORE any matching change in that pass, and never used to tune. Report it beside held_out; once either has informed a fix, retire it into cases.",
+  "verticals": [
+    {
+      "id": "vx-legal",
+      "objective": "reviewing scanned agreements is burning through our budget",
+      "expect_any": [
+        "pdf-pages-cost",
+        "image-resolution"
+      ]
+    },
+    {
+      "id": "vx-finance",
+      "objective": "each annual report we analyse costs a fortune in tokens",
+      "expect_any": [
+        "pdf-pages-cost"
+      ]
+    },
+    {
+      "id": "vx-research",
+      "objective": "the deep research runs are expensive, it keeps searching",
+      "expect_any": [
+        "web-search-budget"
+      ]
+    },
+    {
+      "id": "vx-marketing",
+      "objective": "to fix one sentence in the newsletter it regenerates the full email",
+      "expect_any": [
+        "edit-dont-regenerate"
+      ]
+    },
+    {
+      "id": "vx-analyst",
+      "objective": "I upload the whole spreadsheet every time I ask a question about the data",
+      "expect_any": [
+        "data-sample-not-dump"
+      ]
+    },
+    {
+      "id": "vx-design",
+      "objective": "sending product photos to claude is costing more than I expected",
+      "expect_any": [
+        "image-resolution"
+      ]
+    },
+    {
+      "id": "vx-support",
+      "objective": "need to tag 20000 support tickets cheaply overnight",
+      "expect_any": [
+        "batch-api",
+        "model-selection"
+      ]
+    },
+    {
+      "id": "vx-health",
+      "objective": "our hospital needs us-only inference, what does that do to cost",
+      "expect_any": [
+        "inference-geo-cost"
+      ]
+    },
+    {
+      "id": "vx-qa",
+      "objective": "answers about our policy documents are long because it quotes the source",
+      "expect_any": [
+        "citations-cut-output"
+      ]
+    },
+    {
+      "id": "vx-estimate",
+      "objective": "want to estimate the cost of the batch before I run it",
+      "expect_any": [
+        "count-tokens-free",
+        "batch-api"
+      ]
+    }
+  ],
+  "verticals_note": "Written 2026-11-19 in the same sitting as the vertical situations, so this is a tuned number, not an honest one. Replace with strangers' wording when it arrives."
+}
