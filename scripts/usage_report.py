@@ -27,15 +27,18 @@ from glob import glob
 # Bump PRICES_VERIFIED only when the whole table has been checked against
 # first-party pricing docs — selfcheck.py fails the run once it is 45 days old,
 # and a stale table silently corrupts every figure downstream.
-PRICES_VERIFIED = "2026-10-23"
+PRICES_VERIFIED = "2026-12-26"
 PRICES = [
     # Order matters: first substring match wins, so every specific fragment must
     # sit above the generic family name. "sonnet-5" below "sonnet" would never
     # be reached — which is exactly the bug this table shipped with.
+    ("fable-5-2", 8.0, 40.0),
+    ("mythos-5-2", 8.0, 40.0),
     ("fable-5-1", 10.0, 50.0),
     ("mythos-5-1", 10.0, 50.0),
     ("fable-5", 10.0, 50.0),
     ("mythos", 10.0, 50.0),
+    ("opus-5-6", 4.0, 20.0),
     ("opus-5-5", 4.0, 20.0),
     ("opus-5", 5.0, 25.0),
     ("opus-4-8", 5.0, 25.0),
@@ -60,8 +63,10 @@ CACHE_READ_X, CACHE_5M_X, CACHE_1H_X = 0.10, 1.25, 2.0
 # Cache reads are 0.1x base input on every model EXCEPT Fable 5.1 and Mythos
 # 5.1, which are 0.025x ($0.25/MTok). A flat 0.1x overstates those by 4x on the
 # cache-read line, which for a warm session is most of the bill.
-CACHE_READ_OVERRIDE = (("fable-5-1", 0.025), ("mythos-5-1", 0.025),
-                       ("opus-5-5", 0.05), ("sonnet-5-5", 0.05))
+CACHE_READ_OVERRIDE = (("fable-5-2", 0.025), ("mythos-5-2", 0.025),
+                       ("fable-5-1", 0.025), ("mythos-5-1", 0.025),
+                       ("opus-5-6", 0.05), ("opus-5-5", 0.05),
+                       ("sonnet-5-5", 0.05), ("sonnet-5-6", 0.05))
 
 
 def cache_read_x(model):

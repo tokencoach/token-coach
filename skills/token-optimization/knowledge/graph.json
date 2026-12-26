@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "generated": "2026-11-14",
-  "corpus_version": 19,
+  "corpus_version": 20,
   "source": "Anthropic's public canon: the prompt-engineering, context-engineering, tool-use, model, MCP, and agent-design documentation the Claude certification courses (Associate/Architect/Developer Foundations) are built from. Citations point at the primary docs, not the gated course videos, so they stay verifiable and update-tracked.",
   "note_for_resolver": "Nodes are selected deterministically by scripts/knowledge.py from {objective text + profile.json signals + intent}. Edges carry the applies-when structure; per-user outcome weights live locally in ~/.claude/token-coach/knowledge_weights.json and are never shipped. That local, outcome-weighted overlay + private history is the defensible layer: the nodes themselves are citations of public docs. Applicability is a hard gate, not a ranking hint: a node whose min_stakes exceeds the task's stakes is REMOVED, not demoted. Recommending a technique that does not apply costs the user more than saying nothing, because they pay to read it and again to act on it.",
   "domains": {

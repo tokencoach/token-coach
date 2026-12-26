@@ -27,8 +27,8 @@ BIG_CONTEXT = ("fable", "mythos", "opus-4-6", "opus-4-7", "opus-4-8",
 # keeps its own copy of the table; CTO's selfcheck fails if it drifts from
 # skills/token-optimization/knowledge/prices.json. It once did: Sonnet 5 was
 # priced at $3/$15 here for a week after the real table said $2/$10.
-PRICES = [("fable-5-1", 10.0, 50.0), ("mythos-5-1", 10.0, 50.0), ("fable-5", 10.0, 50.0),
-          ("mythos", 10.0, 50.0), ("opus-5-5", 4.0, 20.0), ("opus-5", 5.0, 25.0), ("opus-4-8", 5.0, 25.0),
+PRICES = [("fable-5-2", 8.0, 40.0), ("mythos-5-2", 8.0, 40.0), ("fable-5-1", 10.0, 50.0), ("mythos-5-1", 10.0, 50.0), ("fable-5", 10.0, 50.0),
+          ("mythos", 10.0, 50.0), ("opus-5-6", 4.0, 20.0), ("opus-5-5", 4.0, 20.0), ("opus-5", 5.0, 25.0), ("opus-4-8", 5.0, 25.0),
           ("opus-4-7", 5.0, 25.0), ("opus-4-6", 5.0, 25.0), ("opus-4-5", 5.0, 25.0),
           ("opus", 15.0, 75.0), ("sonnet-5", 2.0, 10.0), ("sonnet", 3.0, 15.0),
           ("haiku-5-5", 0.1, 0.5), ("haiku-4-5", 1.0, 5.0), ("3-5-haiku", 0.8, 4.0),
@@ -36,8 +36,10 @@ PRICES = [("fable-5-1", 10.0, 50.0), ("mythos-5-1", 10.0, 50.0), ("fable-5", 10.
 # a request whose prompt is over the threshold bills entirely at the higher rate
 TIERS = (("haiku-5-5", 100_000, 0.5, 2.5),)
 # cache reads bill at 0.1x input, except these; cache writes 1.25x (5 min) or 2x (1 hour)
-CACHE_READ_OVERRIDE = (("fable-5-1", 0.025), ("mythos-5-1", 0.025),
-                       ("opus-5-5", 0.05), ("sonnet-5-5", 0.05))
+CACHE_READ_OVERRIDE = (("fable-5-2", 0.025), ("mythos-5-2", 0.025),
+                       ("fable-5-1", 0.025), ("mythos-5-1", 0.025),
+                       ("opus-5-6", 0.05), ("opus-5-5", 0.05),
+                       ("sonnet-5-5", 0.05), ("sonnet-5-6", 0.05))
 PREMIUM_AT = 5.0
 
 

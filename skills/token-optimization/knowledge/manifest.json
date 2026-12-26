@@ -1,15 +1,15 @@
 {
-  "corpus_version": 19,
-  "published": "2026-11-19",
+  "corpus_version": 20,
+  "published": "2026-12-26",
   "min_plugin": "0.49.0",
   "files": {
     "graph.json": {
-      "sha256": "cc8b8dc825a9a7ff76eb2afcd0b05f2fb8fd7bb436a2c2f2939545a01d56457b",
+      "sha256": "91924a1c0a99703026e5bd4b726edc9b416b0e41f701b7eca4e9437bf620c2ab",
       "bytes": 95451
     },
     "prices.json": {
-      "sha256": "1cbca282b7291656b4208e562c9a5887ac7f4a549a27573c52ca62e9d7db2b2b",
-      "bytes": 2811
+      "sha256": "0a7bdee5180484d30c5d8cfcc294c014ed833323c2e11c3061c445b17bcf5197",
+      "bytes": 3321
     }
   }
 }

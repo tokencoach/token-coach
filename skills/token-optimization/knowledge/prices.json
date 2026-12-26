@@ -1,8 +1,18 @@
 {
-  "verified": "2026-10-23",
-  "corpus_version": 19,
+  "verified": "2026-12-26",
+  "corpus_version": 20,
   "note": "USD per million tokens, [model-name fragment, input, output]. First substring match wins, so a specific fragment must sit above any shorter one it contains. Cache writes and reads are multiples of the input price. Edit here, then run `cto dev publish` and push; installs pick it up at their next daily check. tiers: [fragment, prompt-token threshold, input, output] replaces the row's price for a request whose prompt exceeds the threshold.",
   "rows": [
+    [
+      "fable-5-2",
+      8.0,
+      40.0
+    ],
+    [
+      "mythos-5-2",
+      8.0,
+      40.0
+    ],
     [
       "fable-5-1",
       10.0,
@@ -22,6 +32,11 @@
       "mythos",
       10.0,
       50.0
+    ],
+    [
+      "opus-5-6",
+      4.0,
+      20.0
     ],
     [
       "opus-5-5",
@@ -101,6 +116,14 @@
   },
   "cache_read_override": [
     [
+      "fable-5-2",
+      0.025
+    ],
+    [
+      "mythos-5-2",
+      0.025
+    ],
+    [
       "fable-5-1",
       0.025
     ],
@@ -109,11 +132,19 @@
       0.025
     ],
     [
+      "opus-5-6",
+      0.05
+    ],
+    [
       "opus-5-5",
       0.05
     ],
     [
       "sonnet-5-5",
+      0.05
+    ],
+    [
+      "sonnet-5-6",
       0.05
     ]
   ],
@@ -134,7 +165,8 @@
     "fable-5-1": "Fable 5.1 and Mythos 5.1 cache reads bill at 0.025x input, not 0.1x.",
     "opus": "The bare 'opus' row is Opus 4.1 / 4.0 / 3 at $15/$75; every newer Opus has its own row above it.",
     "haiku-5-5": "Haiku 5.5 is $0.10/$0.50, but a request whose prompt (input plus cache reads and writes) is over 100K tokens bills the whole request at $0.50/$2.50. Long Claude Code contexts cross that line often, so the cheap rate needs a short context, such as a fresh subagent.",
-    "batch": "Message Batches API: all usage at 50 percent of standard prices; stacks with prompt caching, where cache hits are best-effort."
+    "batch": "Message Batches API: all usage at 50 percent of standard prices; stacks with prompt caching, where cache hits are best-effort.",
+    "fable-5-2": "Fable 5.2 and Mythos 5.2 are $8/$40, cheaper than 5.1, with cache reads at 0.025x. Opus 5.6 and Sonnet 5.6 keep the 5.5 prices and the 0.05x cache read."
   },
   "tiers": [
     [

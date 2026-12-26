@@ -113,6 +113,10 @@ def peak_window(points):
     return best
 
 
+def top_price():
+    return max(p for _, p in PLANS)
+
+
 def decide(monthly, burst, pay=None, on_api=False):
     """The plan verdict from two numbers: API-equivalent use per month, and the
     busiest 5-hour window. Pure, so the web plan check (site/plan-check.js) can
@@ -134,8 +138,9 @@ def decide(monthly, burst, pay=None, on_api=False):
             why = (f"You use ${monthly:,.0f}/mo at API rates, and individual plans cost "
                    f"tens to low hundreds a month.")
             action = (f"Pick the tier whose 5-hour limits cover your busiest window "
-                      f"(${burst:,.0f}). Even the largest plan would keep roughly "
-                      f"${monthly - top:,.0f}/mo in your pocket at this volume.")
+                      f"(${burst:,.0f}); Ultra has no 5-hour limit once Anthropic verifies "
+                      f"the account, only a weekly one. Even the largest plan would keep "
+                      f"roughly ${monthly - top:,.0f}/mo in your pocket at this volume.")
         elif monthly > top * 0.5:
             rec = "Compare plans against your busiest window"
             why = (f"${monthly:,.0f}/mo of consumption sits close to individual plan "
@@ -163,6 +168,11 @@ def decide(monthly, burst, pay=None, on_api=False):
             action = (f"Look at {target}. First check your peak: ${burst:,.0f} in a 5-hour "
                       f"window. Plan limits bind on the window, not the month, so a light "
                       f"month with one heavy afternoon still needs the bigger plan.")
+            if pay == top_price() and target != "a lower tier":
+                # support.claude.com "What is the Ultra plan?" (checked 2026-12-26):
+                # verified Ultra accounts have no 5-hour limit; every lower tier does.
+                action += (f" Moving down from Ultra adds a 5-hour limit you may not have "
+                           f"today, if your account is verified.")
         else:
             rec = "Your plan looks right"
             why = f"${monthly:,.0f}/mo consumed against ${pay:,.0f} paid ({ratio:.1f}x)."

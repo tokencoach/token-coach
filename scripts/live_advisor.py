@@ -244,6 +244,50 @@ def held_back(sid, key, metric):
     return int.from_bytes(h[:4], "big") / 2 ** 32 < HOLDOUT_RATE
 
 
+TIRED_SESSIONS = 3            # shown in this many sessions, never acted on: rest it
+TIRED_DAYS = 30               # ...counted over this window, so a rested tip returns
+
+
+def tired(key, now=None):
+    """Has this technique been shown, and ignored, often enough to rest? Learned
+    on the founder's own install: one prompt tip was shown in 79 sessions in
+    60 days, word for word, and acted on twice. Repeating advice someone keeps
+    passing over is nagging, and it buries the tips that do land. So: shown
+    (not held back) in TIRED_SESSIONS or more sessions within TIRED_DAYS, and
+    none of those showings recorded as acted on, means stay quiet. It comes back
+    by itself once the older showings fall out of the window."""
+    now = now or time.time()
+    since = now - TIRED_DAYS * 86400
+    shown = {}
+    try:
+        with open(os.path.join(BASE, "ledger.jsonl")) as f:
+            for line in f:
+                if f'"{key}"' not in line:
+                    continue
+                try:
+                    r = json.loads(line)
+                except Exception:
+                    continue
+                if r.get("key") == key and r.get("arm") != "held" and float(r.get("ts") or 0) >= since:
+                    shown[r.get("id")] = r.get("session_id")
+    except OSError:
+        return False
+    if len(set(shown.values())) < TIRED_SESSIONS:
+        return False
+    try:
+        with open(os.path.join(BASE, "adoption.jsonl")) as f:
+            for line in f:
+                try:
+                    a = json.loads(line)
+                except Exception:
+                    continue
+                if a.get("id") in shown and a.get("adopted"):
+                    return False
+    except OSError:
+        pass
+    return True
+
+
 def record(key, sid, msg, metric, node=None, arm=None):
     """Log the recommendation so the ROI ledger can grade whether it changed
     anything. Advice with no cost metric is not logged as a saving candidate."""
@@ -495,7 +539,7 @@ def main():
     if len(ptext) >= TECH_MIN_PROMPT and tech_count < MAX_TECH and rel:
         top = rel[0]
         if top.get("fix") and float(top.get("score") or 0) >= min_score \
-                and f"tech:{top['id']}" not in fired:
+                and f"tech:{top['id']}" not in fired and not tired(f"tech:{top['id']}"):
             fire(f"tech:{top['id']}", f"{ATTRIB} For this task, one thing is worth "
                  f"doing: {top['fix']} If it is something you can do in this session "
                  f"(delegate to a subagent, write or edit a file, run a command), offer to "
